@@ -1,0 +1,69 @@
+"use client"
+import Link from "next/link";
+import { usePathname } from "next/navigation"
+import authClient from './auth/auth-client';
+
+export default function SideNav() {
+    const items = [
+        { title: "Transactions", url: "/transactions", icon: TableIcon },
+        { title: "Link Accounts", url: "/link-account", isDefault: true, icon: ImportIcon },
+        { title: "Privacy Policy", url: "/privacy-policy", icon: FileLinesIcon },
+    ]
+    const pathname = usePathname();
+    const hasMatch = items.some((item) => pathname.startsWith(item.url));
+    const { data: session } = authClient.useSession();
+
+    return (
+        <aside id="top-bar-sidebar" className="z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0" aria-label="Sidebar">
+            <div className="h-full px-3 py-4 overflow-y-auto bg-neutral-primary-soft border-e border-default">
+                <ul className="mb-4 space-y-2 font-semibold">
+                    {items.map((item) => {
+                        const isActive = hasMatch
+                            ? pathname.startsWith(item.url)
+                            : Boolean(item.isDefault);
+                        return (
+                            <li key={item.title} className={isActive ? "text-blue-600" : "text-black hover:text-blue-900"}>
+                                {item.icon && <item.icon />}
+                                <Link href={item.url}>
+                                    <span>{item.title}</span>
+                                </Link>
+                            </li>
+                        );
+                    })}
+                    {session && (
+                        <li className="hover:cursor-pointer text-black hover:text-blue-900">
+                            <svg className="inline w-6 h-6 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 12H8m12 0-4 4m4-4-4-4M9 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h2" />
+                            </svg>
+                            <button onClick={() => authClient.signOut()}>Sign Out</button>
+                        </li>
+                    )}
+                </ul>
+            </div >
+        </aside >
+    );
+}
+
+function FileLinesIcon() {
+    return (
+        <svg className="inline w-6 h-6 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 3v4a1 1 0 0 1-1 1H5m4 8h6m-6-4h6m4-8v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1Z" />
+        </svg>
+    );
+}
+
+function TableIcon() {
+    return (
+        <svg className="inline w-6 h-6 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeWidth="2" d="M3 11h18M3 15h18M8 10.792V19m4-8.208V19m4-8.208V19M4 19h16a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z" />
+        </svg>
+    );
+}
+
+function ImportIcon() {
+    return (
+        <svg className="inline w-6 h-6 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-4m5-13v4a1 1 0 0 1-1 1H5m0 6h9m0 0-2-2m2 2-2 2" />
+        </svg>
+    );
+}
