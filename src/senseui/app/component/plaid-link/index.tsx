@@ -5,12 +5,15 @@ import axios from 'axios';
 import Button from '@/app/component/button';
 import PlaidLinkErrors from './errors';
 import TransactionsUpdateStatus from '@/app/api/transactions/transactionsUpdateStatus';
+import authClient from '@/app/auth/auth-client';
 
-export default function PlaidLink({ onSuccess, onNonSuccess, clientId }: { onSuccess: (message: string) => void, onNonSuccess: (message: string) => void, clientId: string }) {
+export default function PlaidLink({ onSuccess, onNonSuccess }: { onSuccess: (message: string) => void, onNonSuccess: (message: string) => void }) {
     const [linkToken, setLinkToken] = useState<string | null>(null);
     const [showConnectButton, setShowConnectButton] = useState(true);
     const [showUpdateButton, setShowUpdateButton] = useState(false);
     const isExchanging = useRef(false);
+    const { data: session } = authClient.useSession();
+    const clientId = session?.user.id;
 
     useEffect(() => {
         const createLinkToken = async () => {

@@ -1,7 +1,11 @@
+import CheckSignIn from "../component/check-sign-in";
+
 export default function Transactions() {
     return (
-        <div>
-            TRANSACTIONS
-        </div>
+        <CheckSignIn>
+            <div>
+                TRANSACTIONS
+            </div>
+        </CheckSignIn>
     )
 }

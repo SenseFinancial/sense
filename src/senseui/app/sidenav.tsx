@@ -5,8 +5,8 @@ import authClient from './auth/auth-client';
 
 export default function SideNav() {
     const items = [
-        { title: "Transactions", url: "/transactions", icon: TableIcon },
-        { title: "Link Accounts", url: "/link-account", isDefault: true, icon: ImportIcon },
+        { title: "Transactions", url: "/transactions", icon: TableIcon, auth: true },
+        { title: "Link Accounts", url: "/link-account", isDefault: true, icon: ImportIcon, auth: true },
         { title: "Privacy Policy", url: "/privacy-policy", icon: FileLinesIcon },
     ]
     const pathname = usePathname();
@@ -21,14 +21,14 @@ export default function SideNav() {
                         const isActive = hasMatch
                             ? pathname.startsWith(item.url)
                             : Boolean(item.isDefault);
-                        return (
-                            <li key={item.title} className={isActive ? "text-blue-600" : "text-black hover:text-blue-900"}>
+                        return (item.auth && session) || !item.auth
+                            ? (<li key={item.title} className={isActive ? "text-blue-600" : "text-black hover:text-blue-900"}>
                                 {item.icon && <item.icon />}
                                 <Link href={item.url}>
                                     <span>{item.title}</span>
                                 </Link>
-                            </li>
-                        );
+                            </li>)
+                            : null
                     })}
                     {session && (
                         <li className="hover:cursor-pointer text-black hover:text-blue-900">
