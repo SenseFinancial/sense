@@ -27,8 +27,12 @@ class AuthDatabase {
     }
 
     public async isTwoFactorEnabledForEmail(email: string): Promise<boolean> {
-        const res = await this.pool.query('select "twoFactorEnabled" from public.user where email=$1', [email])
-        return res.rows[0].twoFactorEnabled;
+        const res = await this.pool.query('select "twoFactorEnabled" from public.user where email=$1', [email]);
+        if (res.rowCount === 1)
+            return res.rows[0].twoFactorEnabled;
+        if (res.rowCount && res.rowCount > 1)   // This is unique at DB level as well.
+            throw new Error(`Multiple accounts with e-mail ${email}.`);
+        return false;
     }
 
     public async removeTwoFactorForUserId(userId: string) {
