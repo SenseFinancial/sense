@@ -8,6 +8,7 @@ export default function SideNav() {
         { title: "Transactions", url: "/transactions", icon: TableIcon, auth: true },
         { title: "Link Accounts", url: "/link-account", isDefault: true, icon: ImportIcon, auth: true },
         { title: "Privacy Policy", url: "/privacy-policy", icon: FileLinesIcon },
+        { title: "Settings", url: "/settings", icon: SettingsIcon, auth: true },
     ]
     const pathname = usePathname();
     const hasMatch = items.some((item) => pathname.startsWith(item.url));
@@ -64,6 +65,14 @@ function ImportIcon() {
     return (
         <svg className="inline w-6 h-6 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-4m5-13v4a1 1 0 0 1-1 1H5m0 6h9m0 0-2-2m2 2-2 2" />
+        </svg>
+    );
+}
+
+function SettingsIcon() {
+    return (
+        <svg className="inline w-6 h-6 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeLinecap="square" strokeLinejoin="round" strokeWidth="2" d="M10 19H5a1 1 0 0 1-1-1v-1a3 3 0 0 1 3-3h2m10 1a3 3 0 0 1-3 3m3-3a3 3 0 0 0-3-3m3 3h1m-4 3a3 3 0 0 1-3-3m3 3v1m-3-4a3 3 0 0 1 3-3m-3 3h-1m4-3v-1m-2.121 1.879-.707-.707m5.656 5.656-.707-.707m-4.242 0-.707.707m5.656-5.656-.707.707M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
         </svg>
     );
 }
