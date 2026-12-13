@@ -226,6 +226,31 @@ export class Database implements OnApplicationShutdown {
 
         return result.rows[0].providerEntityId;
     }
+
+    getTransactionsForClientId = async (clientId: string) => {
+        const result = await this.pool.query(
+            `SELECT public.transaction.id, public.transaction."createdAt", public.transaction."modifiedAt", 
+	            "accountId", public.transaction."providerAccountId", "providerTransactionId", amount, 
+	            "currencyCode", date, address, city, region, "postalCode", "countryCode", "merchantName", 
+	            "originalDescription", "paymentChannel", public.transaction.type, "merchantEntityId", 
+	            "primaryCategory", "detailedCategory",
+	            name as "accountName", public.account.type as "accountType", public.account.subtype as "accountSubtype"
+            FROM public.transaction
+            INNER JOIN public.account on public.transaction."accountId" = public.account.id
+            INNER JOIN public.entity on public.account."entityId" = public.entity.id
+            WHERE public.entity."clientId" = $1`,
+            [clientId]
+        );
+
+        return result.rows;
+    }
+
+    addCategoryToTransaction = async (transactionId: string, category: string) => {
+        await this.pool.query(
+            `UPDATE public.transaction SET category = $2 WHERE "providerTransactionId" = $1`,
+            [transactionId, category]
+        );
+    }
 }
 
 export interface Entity {

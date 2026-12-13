@@ -46,7 +46,8 @@ describe('AppController (e2e) no database, testing authentication', () => {
     const urls = [
         { url: '/beginTransactionsSync?accessToken=sandBoxAccessToken&itemId=sandBoxItemId', type: 'get', expect: 200 },
         { url: '/getAccessTokenForClientId?clientId=asdf', type: 'get', expect: 200 },
-        { url: '/addEntity', type: 'post', expect: 201 }
+        { url: '/addEntity', type: 'post', expect: 201 },
+        { url: '/getTransactions', type: 'get', expect: 200 }
     ];
 
     it('fails when given no jwt token', async () => {
@@ -131,7 +132,8 @@ describe('AppController (e2e) no database, testing authentication', () => {
     let testingPlaidTransactionsService = {
         transactionsSync: () => Promise.resolve(TransactionsUpdateStatus.HistoricalUpdateComplete),
         getAccessTokenForClientId: () => Promise.resolve('asdf'),
-        addEntity: () => Promise.resolve('')
+        addEntity: () => Promise.resolve(''),
+        getTransactionsForClientId: () => Promise.resolve('[]')
     };
 
     let testingPlaidClientApiWrapperService = {
