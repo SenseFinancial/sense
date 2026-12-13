@@ -15,7 +15,7 @@ export default function SideNav() {
     const { data: session } = authClient.useSession();
 
     return (
-        <aside id="top-bar-sidebar" className="z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0" aria-label="Sidebar">
+        <aside id="top-bar-sidebar" className="fixed top-30 bottom-0 left-0 z-40 w-64 shrink-0 transition-transform -translate-x-full sm:static sm:h-full sm:translate-x-0" aria-label="Sidebar">
             <div className="h-full px-3 py-4 overflow-y-auto bg-neutral-primary-soft border-e border-default">
                 <ul className="mb-4 space-y-2 font-semibold">
                     {items.map((item) => {
