@@ -227,7 +227,15 @@ export class Database implements OnApplicationShutdown {
         return result.rows[0].providerEntityId;
     }
 
-    getTransactionsForClientId = async (clientId: string) => {
+    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string) => {
+        const allowedColumns = ['date', 'merchantName', 'amount', 'originalDescription', 'accountName', 'category'];
+        const allowedDirections = ['ASC', 'DESC', 'asc', 'desc'];
+
+        const column = allowedColumns.includes(sortKey) ? sortKey : 'date';
+        const direction = allowedDirections.includes(sortDirection)
+            ? sortDirection.toUpperCase()
+            : 'DESC';
+
         const result = await this.pool.query(
             `SELECT public.transaction.id, public.transaction."createdAt", public.transaction."modifiedAt", 
 	            "accountId", public.transaction."providerAccountId", "providerTransactionId", amount, 
@@ -238,7 +246,8 @@ export class Database implements OnApplicationShutdown {
             FROM public.transaction
             INNER JOIN public.account on public.transaction."accountId" = public.account.id
             INNER JOIN public.entity on public.account."entityId" = public.entity.id
-            WHERE public.entity."clientId" = $1`,
+            WHERE public.entity."clientId" = $1
+            ORDER BY "${column}" ${direction}`,
             [clientId]
         );
 

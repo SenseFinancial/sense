@@ -6,11 +6,15 @@ import authClient from '@/app/auth/auth-client';
 import Toast from "../component/toast";
 import { getCategoryByCode } from "../categories";
 
+type SortDirection = "asc" | "desc";
+
 export default function Transactions() {
     const { data: session } = authClient.useSession();
     const [transactions, setTransactions] = useState([]);
     const [isToastOpen, setIsToastOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
+    const [sortKey, setSortKey] = useState("date");
+    const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
 
     useEffect(() => {
         async function getTransactions() {
@@ -19,14 +23,14 @@ export default function Transactions() {
                 if (!clientId)
                     return;
 
-                const response = await axios.get(`/api/transactions/get?clientId=${clientId}`);
+                const response = await axios.get(`/api/transactions/get?clientId=${clientId}&sortKey=${sortKey}&sortDirection=${sortDirection}`);
                 setTransactions(response.data);
             } catch (err) {
                 setToastMessage('Error getting transactions.');
             }
         }
         getTransactions();
-    }, [session]);
+    }, [session, sortKey, sortDirection]);
 
     const formatters: Record<string, Intl.NumberFormat> = {};
     function getMoneyFormatter(currencyCode: string) {
@@ -46,18 +50,62 @@ export default function Transactions() {
         return category ? category.name : '';
     }
 
+    function handleSort(key: string) {
+        if (sortKey === key) {
+            setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+        } else {
+            setSortKey(key);
+            setSortDirection("asc");
+        }
+    }
+
+    function getSortIndicator(key: string) {
+        if (sortKey !== key) return "↕";
+        return sortDirection === "asc" ? "↑" : "↓";
+    }
+
     return (
         <CheckSignIn>
             <div className="w-fit min-w-full rounded-lg border border-gray-200 shadow-sm">
                 <table className="min-w-full divide-y divide-gray-200 bg-white text-left text-sm">
                     <thead className="sticky top-0 z-10 shadow-sm bg-gray-50 font-semibold text-gray-900">
                         <tr>
-                            <th scope="col" className="px-6 py-4">Date</th>
-                            <th scope="col" className="px-6 py-4">Merchant</th>
-                            <th scope="col" className="px-6 py-4">Amount</th>
-                            <th scope="col" className="px-6 py-4">Description</th>
-                            <th scope="col" className="px-6 py-4">Account</th>
-                            <th scope="col" className="px-6 py-4">Category</th>
+                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("date")}>
+                                <div className="flex items-center justify-between">
+                                    <span>Date</span>
+                                    <span className="text-gray-400">{getSortIndicator("date")}</span>
+                                </div>
+                            </th>
+                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("merchantName")}>
+                                <div className="flex items-center justify-between">
+                                    <span>Merchant</span>
+                                    <span className="text-gray-400">{getSortIndicator("merchantName")}</span>
+                                </div>
+                            </th>
+                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("amount")}>
+                                <div className="flex items-center justify-between">
+                                    <span>Amount</span>
+                                    <span className="text-gray-400">{getSortIndicator("amount")}</span>
+                                </div>
+                            </th>
+                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("originalDescription")}>
+                                <div className="flex items-center justify-between">
+                                    <span>Description</span>
+                                    <span className="text-gray-400">{getSortIndicator("originalDescription")}</span>
+                                </div>
+                            </th>
+                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("accountName")}>
+                                <div className="flex items-center justify-between">
+                                    <span>Account</span>
+                                    <span className="text-gray-400">{getSortIndicator("accountName")}</span>
+                                </div>
+                            </th>
+                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("category")}>
+                                <div className="flex items-center justify-between">
+                                    <span>Category</span>
+                                    <span className="text-gray-400">{getSortIndicator("category")}</span>
+                                </div>
+                            </th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 text-gray-700">

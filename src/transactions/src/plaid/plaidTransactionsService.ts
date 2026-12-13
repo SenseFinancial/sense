@@ -94,7 +94,7 @@ export class PlaidTransactionsService {
         await this.database.addOrUpdateEntity(providerEntityId, 'NO_UPDATE_REQUESTED', null, null, accessToken, clientId);
     };
 
-    getTransactionsForClientId = async (clientId: string) => {
-        return await this.database.getTransactionsForClientId(clientId);
+    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string) => {
+        return await this.database.getTransactionsForClientId(clientId, sortKey, sortDirection);
     };
 }

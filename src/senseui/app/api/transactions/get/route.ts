@@ -9,9 +9,11 @@ export async function GET(req: NextRequest) {
 
     try {
         const clientId = req.nextUrl.searchParams.get('clientId');
+        const sortKey = req.nextUrl.searchParams.get('sortKey');
+        const sortDirection = req.nextUrl.searchParams.get('sortDirection');
         const jwt = await generateTransactionsJwt();
         const { data } = await axios.get(
-            `${process.env.TRANSACTIONS_ADDRESS}/getTransactions?clientId=${clientId}`,
+            `${process.env.TRANSACTIONS_ADDRESS}/getTransactions?clientId=${clientId}&sortKey=${sortKey}&sortDirection=${sortDirection}`,
             {
                 headers: {
                     Authorization: `Bearer ${jwt}`
