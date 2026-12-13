@@ -133,6 +133,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneTransaction.merchantEntityId).toEqual('eyg8o776k0QmNgVpAmaQj4WgzW9Qzo6O51gdd');
     expect(oneTransaction.primaryCategory).toEqual('TRANSPORTATION');
     expect(oneTransaction.detailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
+    expect(oneTransaction.category).toEqual('TRANSPORTATION');
 
     const getTransactionsResult = await request(app.getHttpServer())
       .get('/getTransactions?clientId=asdf')
@@ -156,6 +157,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneGetTransactionsTransaction.merchantEntityId).toEqual('eyg8o776k0QmNgVpAmaQj4WgzW9Qzo6O51gdd');
     expect(oneGetTransactionsTransaction.primaryCategory).toEqual('TRANSPORTATION');
     expect(oneGetTransactionsTransaction.detailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
+    expect(oneGetTransactionsTransaction.category).toEqual('TRANSPORTATION');
     expect(oneGetTransactionsTransaction.accountName).toEqual('Plaid Checking');
     expect(oneGetTransactionsTransaction.accountType).toEqual('depository');
     expect(oneGetTransactionsTransaction.accountSubtype).toEqual('checking');

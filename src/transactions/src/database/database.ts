@@ -233,7 +233,7 @@ export class Database implements OnApplicationShutdown {
 	            "accountId", public.transaction."providerAccountId", "providerTransactionId", amount, 
 	            "currencyCode", date, address, city, region, "postalCode", "countryCode", "merchantName", 
 	            "originalDescription", "paymentChannel", public.transaction.type, "merchantEntityId", 
-	            "primaryCategory", "detailedCategory",
+	            "primaryCategory", "detailedCategory", category,
 	            name as "accountName", public.account.type as "accountType", public.account.subtype as "accountSubtype"
             FROM public.transaction
             INNER JOIN public.account on public.transaction."accountId" = public.account.id
