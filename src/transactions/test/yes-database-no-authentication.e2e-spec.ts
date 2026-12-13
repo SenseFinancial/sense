@@ -131,8 +131,8 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneTransaction.paymentChannel).toEqual('online');
     expect(oneTransaction.type).toEqual('code');
     expect(oneTransaction.merchantEntityId).toEqual('eyg8o776k0QmNgVpAmaQj4WgzW9Qzo6O51gdd');
-    expect(oneTransaction.primaryCategory).toEqual('TRANSPORTATION');
-    expect(oneTransaction.detailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
+    expect(oneTransaction.providerPrimaryCategory).toEqual('TRANSPORTATION');
+    expect(oneTransaction.providerDetailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
     expect(oneTransaction.category).toEqual('TRANSPORTATION');
 
     const getTransactionsResult = await request(app.getHttpServer())
@@ -155,8 +155,6 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneGetTransactionsTransaction.paymentChannel).toEqual('online');
     expect(oneGetTransactionsTransaction.type).toEqual('code');
     expect(oneGetTransactionsTransaction.merchantEntityId).toEqual('eyg8o776k0QmNgVpAmaQj4WgzW9Qzo6O51gdd');
-    expect(oneGetTransactionsTransaction.primaryCategory).toEqual('TRANSPORTATION');
-    expect(oneGetTransactionsTransaction.detailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
     expect(oneGetTransactionsTransaction.category).toEqual('TRANSPORTATION');
     expect(oneGetTransactionsTransaction.accountName).toEqual('Plaid Checking');
     expect(oneGetTransactionsTransaction.accountType).toEqual('depository');
@@ -217,8 +215,8 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(transactionsResp.rows[0].paymentChannel).toEqual('online1');
     expect(transactionsResp.rows[0].type).toEqual('code1');
     expect(transactionsResp.rows[0].merchantEntityId).toEqual('merchant ID!');
-    expect(transactionsResp.rows[0].primaryCategory).toEqual('TRANSPORTATION1');
-    expect(transactionsResp.rows[0].detailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES1');
+    expect(transactionsResp.rows[0].providerPrimaryCategory).toEqual('TRANSPORTATION1');
+    expect(transactionsResp.rows[0].providerDetailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES1');
   });
 
   it('removes transactions', async () => {

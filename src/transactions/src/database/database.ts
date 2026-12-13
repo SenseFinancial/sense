@@ -131,8 +131,8 @@ export class Database implements OnApplicationShutdown {
             "paymentChannel",
             "type",
             "merchantEntityId",
-            "primaryCategory",
-            "detailedCategory"
+            "providerPrimaryCategory",
+            "providerDetailedCategory"
         ) VALUES `;
 
         await Promise.all(transactions.map(async transaction => {
@@ -178,8 +178,8 @@ export class Database implements OnApplicationShutdown {
                     "paymentChannel" = $12,
                     "type" = $13,
                     "merchantEntityId" = $14,
-                    "primaryCategory" = $15,
-                    "detailedCategory" = $16
+                    "providerPrimaryCategory" = $15,
+                    "providerDetailedCategory" = $16
                 WHERE "providerTransactionId" = $1`,
                 [
                     transaction.transaction_id,
@@ -233,7 +233,7 @@ export class Database implements OnApplicationShutdown {
 	            "accountId", public.transaction."providerAccountId", "providerTransactionId", amount, 
 	            "currencyCode", date, address, city, region, "postalCode", "countryCode", "merchantName", 
 	            "originalDescription", "paymentChannel", public.transaction.type, "merchantEntityId", 
-	            "primaryCategory", "detailedCategory", category,
+	            category,
 	            name as "accountName", public.account.type as "accountType", public.account.subtype as "accountSubtype"
             FROM public.transaction
             INNER JOIN public.account on public.transaction."accountId" = public.account.id
@@ -251,51 +251,4 @@ export class Database implements OnApplicationShutdown {
             [transactionId, category]
         );
     }
-}
-
-export interface Entity {
-    id: number,
-    createdAt: string,
-    modifiedAt: string,
-    providerEntityId: string, // Id from provider
-    transactionsUpdateStatus: string, // Plaid values: TRANSACTIONS_UPDATE_STATUS_UNKNOWN, NOT_READY, INITIAL_UPDATE_COMPLETE, HISTORICAL_UPDATE_COMPLETE
-    nextCursor: string,
-    lastRequestId: string // Plaid returns a request_id and this can be stored in order to improve possible troubleshoot issues. Also probably re-usable because other providers will have a similar it
-}
-
-export interface Account {
-    id: number,
-    entityId: number,
-    createdAt: string,
-    modifiedAt: string,
-    providerAccountId: string, // Id from provider
-    name: string,
-    type: string, // Plaid values: investment, credit, depository, loan, brokerage, other 
-    subtype: string | null, // Plaid values: 401a, 401k, 403B, 457b, 529, auto, brokerage, business, cash isa, cash management, cd, checking, commercial, commercial line of credit, construction, consumer, credit card, crypto exchange, ebt, education savings account, fhsa, fixed annuity, gic, health reimbursement arrangement, home equity, home equity loan, hsa, isa, ira, keogh, lif, life insurance, limited purpose checking, line of credit, lira, loan, lrif, lrsp, money market, mortgage, mutual fund, non-custodial wallet, non-taxable brokerage account, other, other insurance, other annuity, overdraft, paypal, payroll, pension, prediction market, prepaid, prif, profit sharing plan, qshr, rdsp, resp, retirement, rlif, roth, roth 401k, roth 403B, roth 457b, roth pension, roth profit sharing plan, roth thrift savings plan, rrif, rrsp, sarsep, savings, sep ira, simple ira, sipp, stock plan, student, thrift savings plan, tfsa, trust, ugma, utma, variable annuity
-    balance: number | null,
-    balanceCurrencyCode: string | null
-}
-
-export interface Transaction {
-    id: number,
-    accountId: number,
-    createdAt: string,
-    modifiedAt: string,
-    providerAccountId: string // Id from provider
-    providerTransactionId: string, // Id from provider
-    amount: number, // positive if money moves into the account, negative if moves out
-    currencyCode: string | null,
-    date: string,
-    address: string | null,
-    city: string | null,
-    region: string | null, // state/province
-    postalCode: string | null,
-    countryCode: string | null,
-    merchantName: string | null,
-    originalDescription: string | null,
-    paymentChannel: string, // Plaid (online, in store, other)
-    type: string | null, // Plaid transaction_code (adjustment, atm, bank charge, bill payment, cash, cash advance, cashback, cheque, direct debit, interest, late fee, membership fee, payment, purchase, refund, returned item fee, standing order, transfer, null) 
-    merchantEntityId: string | null,
-    primaryCategory: string | null,
-    detailedCategory: string | null
 }
