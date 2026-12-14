@@ -245,6 +245,11 @@ export class Database implements OnApplicationShutdown {
             values.push(`%${filter.description}%`);
             conditions.push(`"originalDescription" ILIKE $${values.length}`);
         }
+        if (filter.merchantName) {
+            values.push(`%${filter.merchantName}%`);
+            conditions.push(`"merchantName" ILIKE $${values.length}`);
+        }
+
         const whereClause = conditions.length > 0 ? (' AND ' + conditions.join(' AND ')) : '';
 
         const transactionsQuery = `SELECT public.transaction.id, public.transaction."createdAt", public.transaction."modifiedAt", 

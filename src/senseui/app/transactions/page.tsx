@@ -22,7 +22,8 @@ export default function Transactions() {
     const [totalTransactions, setTotalTransactions] = useState(0);
 
     const defaultFilter = {
-        description: ''
+        description: '',
+        merchantName: ''
     };
     const [filter, setFilter] = useState({ ...defaultFilter });
     const [tempFilter, setTempFilter] = useState({ ...defaultFilter });
@@ -111,6 +112,18 @@ export default function Transactions() {
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="relative">
+                        <div className="text-xs text-gray-500">Merchant</div>
+                        <input
+                            type="text"
+                            placeholder="Search merchant"
+                            value={tempFilter.merchantName}
+                            onChange={(e) => setTempFilter({ ...tempFilter, merchantName: e.target.value })}
+                            onKeyDown={handleKeyDown}
+                            className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
+                        />
+                    </div>
+                    <div className="relative">
+                        <div className="text-xs text-gray-500">Description</div>
                         <input
                             type="text"
                             placeholder="Search description"
@@ -120,8 +133,10 @@ export default function Transactions() {
                             className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
                         />
                     </div>
-                    <Button onClick={filterTransactions}>Search</Button>
-                    <Button onClick={resetFilter}>Reset</Button>
+                    <div className="mt-5">
+                        <Button className="mr-2" onClick={filterTransactions}>Search</Button>
+                        <Button onClick={resetFilter}>Reset</Button>
+                    </div>
                 </div>
             </div>
             <div className="w-fit min-w-full rounded-lg border border-gray-200 shadow-sm">
