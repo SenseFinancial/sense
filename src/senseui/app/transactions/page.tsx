@@ -15,6 +15,10 @@ export default function Transactions() {
     const [toastMessage, setToastMessage] = useState('');
     const [sortKey, setSortKey] = useState("date");
     const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+    const pageSize = 20;
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageCount, setPageCount] = useState(0);
+    const [totalTransactions, setTotalTransactions] = useState(0);
 
     useEffect(() => {
         async function getTransactions() {
@@ -23,14 +27,16 @@ export default function Transactions() {
                 if (!clientId)
                     return;
 
-                const response = await axios.get(`/api/transactions/get?clientId=${clientId}&sortKey=${sortKey}&sortDirection=${sortDirection}`);
-                setTransactions(response.data);
+                const response = await axios.get(`/api/transactions/get?clientId=${clientId}&sortKey=${sortKey}&sortDirection=${sortDirection}&pageSize=${pageSize}&currentPage=${currentPage}`);
+                setTransactions(response.data.transactions);
+                setPageCount(Math.ceil(response.data.count / pageSize));
+                setTotalTransactions(response.data.count);
             } catch (err) {
                 setToastMessage('Error getting transactions.');
             }
         }
         getTransactions();
-    }, [session, sortKey, sortDirection]);
+    }, [session, sortKey, sortDirection, pageSize, currentPage]);
 
     const formatters: Record<string, Intl.NumberFormat> = {};
     function getMoneyFormatter(currencyCode: string) {
@@ -62,6 +68,14 @@ export default function Transactions() {
     function getSortIndicator(key: string) {
         if (sortKey !== key) return "↕";
         return sortDirection === "asc" ? "↑" : "↓";
+    }
+
+    function changeCurrentPage(newCurrentPage: number) {
+        if (newCurrentPage < 1)
+            setCurrentPage(1);
+        else if (newCurrentPage >= pageCount)
+            setCurrentPage(pageCount)
+        else setCurrentPage(newCurrentPage);
     }
 
     return (
@@ -121,8 +135,58 @@ export default function Transactions() {
                         ))}
                     </tbody>
                 </table>
+                <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 bg-white px-6 py-3 sm:flex-row">
+                    <p className="text-sm text-gray-600">
+                        Showing <span className="font-medium text-gray-900">1</span> to <span className="font-medium text-gray-900">10</span> of <span className="font-medium text-gray-900">{totalTransactions}</span> results
+                    </p>
+
+                    <nav aria-label="Table pagination" className="inline-flex -space-x-px rounded-md shadow-xs">
+                        <button
+                            type="button"
+                            className="cursor-pointer rounded-l-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            onClick={() => changeCurrentPage(currentPage - 1)}
+                            disabled={currentPage === 1}
+                        >
+                            Previous
+                        </button>
+
+                        {Array.from({ length: pageCount }, (_, index) => currentPage === index + 1
+                            ?
+                            (
+                                <button
+                                    key={index + 1}
+                                    type="button"
+                                    aria-current="page"
+                                    className="z-10 border border-indigo-600 bg-indigo-50 px-3.5 py-1.5 text-sm font-semibold text-indigo-600"
+                                >
+                                    {index + 1}
+                                </button>
+                            )
+                            :
+                            (
+                                <button
+                                    key={index + 1}
+                                    type="button"
+                                    className="cursor-pointer border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 "
+                                    onClick={() => changeCurrentPage(index + 1)}
+                                >
+                                    {index + 1}
+                                </button>
+                            )
+                        )}
+
+                        <button
+                            type="button"
+                            className="cursor-pointer rounded-r-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            onClick={() => changeCurrentPage(currentPage + 1)}
+                            disabled={currentPage === pageCount}
+                        >
+                            Next
+                        </button>
+                    </nav>
+                </div>
             </div>
             <Toast isOpen={isToastOpen} onRequestClose={() => setIsToastOpen(false)} message={toastMessage} />
-        </CheckSignIn>
+        </CheckSignIn >
     )
 }

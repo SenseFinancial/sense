@@ -136,10 +136,13 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneTransaction.category).toEqual('TRANSPORTATION');
 
     const getTransactionsResult = await request(app.getHttpServer())
-      .get('/getTransactions?clientId=asdf')
+      .get('/getTransactions?clientId=asdf&pageSize=1000&currentPage=1')
       .expect(200);
 
-    const oneGetTransactionsTransaction = getTransactionsResult.body.find((row: any) => row.providerTransactionId === "gqxyxAMqemuR5aGgQ1vEu7AWDzB7pmcE4485D");
+    expect(getTransactionsResult.body.count).toEqual(48);
+
+    const transactionsFromApi = getTransactionsResult.body.transactions;
+    const oneGetTransactionsTransaction = transactionsFromApi.find((row: any) => row.providerTransactionId === "gqxyxAMqemuR5aGgQ1vEu7AWDzB7pmcE4485D");
     expect(oneGetTransactionsTransaction.accountId).toEqual(oneAccount.id);
     expect(oneGetTransactionsTransaction.providerAccountId).toEqual('EXdydNVXxkHqDKJp3ZykfAJRoggbZgHg9abKW');
     expect(oneGetTransactionsTransaction.amount).toEqual("6.33"); // node-postgres intentionally makes this a string to prevent precision loss

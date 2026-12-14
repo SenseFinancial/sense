@@ -32,9 +32,16 @@ export class AppController {
   }
 
   @Get('getTransactions')
-  async getTransactions(@Headers('authorization') token: string, @Query('clientId') clientId: string, @Query('sortKey') sortKey: string, @Query('sortDirection') sortDirection: string) {
+  async getTransactions(
+    @Headers('authorization') token: string,
+    @Query('clientId') clientId: string,
+    @Query('sortKey') sortKey: string,
+    @Query('sortDirection') sortDirection: string,
+    @Query('pageSize') pageSize: number,
+    @Query('currentPage') currentPage: number
+  ) {
     return this.runWithErrorCatchAndAuthentication('getTransactions', `for clientId ${clientId}`, token, async () => {
-      return await this.transactionsService.getTransactionsForClientId(clientId, sortKey, sortDirection);
+      return await this.transactionsService.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage);
     });
   }
 
