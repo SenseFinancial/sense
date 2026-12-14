@@ -162,6 +162,16 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneGetTransactionsTransaction.accountName).toEqual('Plaid Checking');
     expect(oneGetTransactionsTransaction.accountType).toEqual('depository');
     expect(oneGetTransactionsTransaction.accountSubtype).toEqual('checking');
+
+    const getFilteredTransactionsResult = await request(app.getHttpServer())
+      .get('/getTransactions?clientId=asdf&pageSize=1000&currentPage=1&filter={"description":"Uber"}')
+      .expect(200);
+    expect(getFilteredTransactionsResult.body.count).toEqual(6);
+
+    const filteredTransactionsFromApi = getFilteredTransactionsResult.body.transactions;
+    const oneGetFilteredTransactionsTransaction = filteredTransactionsFromApi.find((row: any) => row.providerTransactionId === "8Xb1bwJXL9HWKRZabQ4wtVrMQpyVBvfWKK386");
+    expect(oneGetFilteredTransactionsTransaction.amount).toEqual("5.4"); // node-postgres intentionally makes this a string to prevent precision loss
+    expect(oneGetFilteredTransactionsTransaction.originalDescription).toEqual('Uber 063015 SF**POOL**');
   });
 
   it('updates entity, updates accounts, updates transactions', async () => {

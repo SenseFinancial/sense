@@ -38,10 +38,12 @@ export class AppController {
     @Query('sortKey') sortKey: string,
     @Query('sortDirection') sortDirection: string,
     @Query('pageSize') pageSize: number,
-    @Query('currentPage') currentPage: number
+    @Query('currentPage') currentPage: number,
+    @Query('filter') filterString: string
   ) {
+    const filter = filterString ? JSON.parse(filterString) : {};
     return this.runWithErrorCatchAndAuthentication('getTransactions', `for clientId ${clientId}`, token, async () => {
-      return await this.transactionsService.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage);
+      return await this.transactionsService.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage, filter);
     });
   }
 
