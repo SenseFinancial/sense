@@ -16,9 +16,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <nav className="fixed top-0 z-50 w-full border-b border-default p-4 bg-(--primary-blue) mb-4 shadow-2xl h-30">
           <Image src={SenseLogo} alt="Sense logo" width="200" height="80" className="h-auto" loading="eager" />
         </nav>
-        <div className="flex fixed top-30 left-0 w-full h-full">
+        <div className="fixed inset-x-0 top-30 bottom-0 flex">
           <SideNav />
-          <div className="m-4 w-full h-full overflow-x-auto">
+          <div className="flex flex-1 flex-col min-w-0 min-h-0 p-4 overflow-auto">
             {children}
           </div>
         </div>

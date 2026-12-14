@@ -4,13 +4,15 @@ import { Database } from '../database/database';
 import { Logger } from '../infrastructure/logger';
 import { TransactionsUpdateStatus as PlaidTransactionsUpdateStatus } from 'plaid';
 import TransactionsUpdateStatus from '../transactionsUpdateStatus';
+import { PlaidTransactionsCategoryService } from './plaidTransactionsCategoryService';
 
 @Injectable()
 export class PlaidTransactionsService {
     constructor(
         private readonly client: PlaidClientApiWrapperService,
         private readonly database: Database,
-        private readonly logger: Logger
+        private readonly logger: Logger,
+        private readonly category: PlaidTransactionsCategoryService
     ) {
     }
 
@@ -40,6 +42,15 @@ export class PlaidTransactionsService {
             await this.database.bulkAddTransactions(data.added);
             await this.database.bulkUpdateTransactions(data.modified);
             await this.database.bulkRemoveTransactions(data.removed);
+
+            // Add Sense categories for each Plaid category
+            data.added.forEach(transaction => {
+                const category = transaction.personal_finance_category?.detailed
+                    ? this.category.getCategoryFromPlaidCategory(transaction.personal_finance_category?.detailed)
+                    : undefined;
+                if (category)
+                    this.database.addCategoryToTransaction(transaction.transaction_id, category.code);
+            });
 
             hasMore = data.has_more;
             cursor = data.next_cursor;
@@ -81,5 +92,9 @@ export class PlaidTransactionsService {
 
     addEntity = async (clientId: string, accessToken: string, providerEntityId: string) => {
         await this.database.addOrUpdateEntity(providerEntityId, 'NO_UPDATE_REQUESTED', null, null, accessToken, clientId);
+    };
+
+    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string, pageSize: number, currentPage: number) => {
+        return await this.database.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage);
     };
 }

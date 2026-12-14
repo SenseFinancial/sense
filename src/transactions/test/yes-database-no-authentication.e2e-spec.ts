@@ -131,8 +131,37 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneTransaction.paymentChannel).toEqual('online');
     expect(oneTransaction.type).toEqual('code');
     expect(oneTransaction.merchantEntityId).toEqual('eyg8o776k0QmNgVpAmaQj4WgzW9Qzo6O51gdd');
-    expect(oneTransaction.primaryCategory).toEqual('TRANSPORTATION');
-    expect(oneTransaction.detailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
+    expect(oneTransaction.providerPrimaryCategory).toEqual('TRANSPORTATION');
+    expect(oneTransaction.providerDetailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
+    expect(oneTransaction.category).toEqual('TRANSPORTATION');
+
+    const getTransactionsResult = await request(app.getHttpServer())
+      .get('/getTransactions?clientId=asdf&pageSize=1000&currentPage=1')
+      .expect(200);
+
+    expect(getTransactionsResult.body.count).toEqual(48);
+
+    const transactionsFromApi = getTransactionsResult.body.transactions;
+    const oneGetTransactionsTransaction = transactionsFromApi.find((row: any) => row.providerTransactionId === "gqxyxAMqemuR5aGgQ1vEu7AWDzB7pmcE4485D");
+    expect(oneGetTransactionsTransaction.accountId).toEqual(oneAccount.id);
+    expect(oneGetTransactionsTransaction.providerAccountId).toEqual('EXdydNVXxkHqDKJp3ZykfAJRoggbZgHg9abKW');
+    expect(oneGetTransactionsTransaction.amount).toEqual("6.33"); // node-postgres intentionally makes this a string to prevent precision loss
+    expect(oneGetTransactionsTransaction.currencyCode).toEqual('CAD');
+    expect(oneGetTransactionsTransaction.date).toEqual('2026-10-24');
+    expect(oneGetTransactionsTransaction.address).toEqual('123 Somewhere St');
+    expect(oneGetTransactionsTransaction.city).toEqual('Vancouver');
+    expect(oneGetTransactionsTransaction.region).toEqual('BC');
+    expect(oneGetTransactionsTransaction.postalCode).toEqual('V1V 1V1');
+    expect(oneGetTransactionsTransaction.countryCode).toEqual('CA');
+    expect(oneGetTransactionsTransaction.merchantName).toEqual('Uber');
+    expect(oneGetTransactionsTransaction.originalDescription).toEqual('Uber 072515 SF**POOL**');
+    expect(oneGetTransactionsTransaction.paymentChannel).toEqual('online');
+    expect(oneGetTransactionsTransaction.type).toEqual('code');
+    expect(oneGetTransactionsTransaction.merchantEntityId).toEqual('eyg8o776k0QmNgVpAmaQj4WgzW9Qzo6O51gdd');
+    expect(oneGetTransactionsTransaction.category).toEqual('TRANSPORTATION');
+    expect(oneGetTransactionsTransaction.accountName).toEqual('Plaid Checking');
+    expect(oneGetTransactionsTransaction.accountType).toEqual('depository');
+    expect(oneGetTransactionsTransaction.accountSubtype).toEqual('checking');
   });
 
   it('updates entity, updates accounts, updates transactions', async () => {
@@ -189,8 +218,8 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(transactionsResp.rows[0].paymentChannel).toEqual('online1');
     expect(transactionsResp.rows[0].type).toEqual('code1');
     expect(transactionsResp.rows[0].merchantEntityId).toEqual('merchant ID!');
-    expect(transactionsResp.rows[0].primaryCategory).toEqual('TRANSPORTATION1');
-    expect(transactionsResp.rows[0].detailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES1');
+    expect(transactionsResp.rows[0].providerPrimaryCategory).toEqual('TRANSPORTATION1');
+    expect(transactionsResp.rows[0].providerDetailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES1');
   });
 
   it('removes transactions', async () => {

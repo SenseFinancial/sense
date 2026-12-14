@@ -12,11 +12,45 @@ export class AppController {
 
   @Get('beginTransactionsSync')
   async beginTransactionsSync(@Headers('authorization') token: string, @Query('clientId') clientId: string) {
+    return this.runWithErrorCatchAndAuthentication('beginTransactionsSync', `for clientId ${clientId}`, token, async () => {
+      return await this.transactionsService.transactionsSync(clientId);
+    });
+  }
+
+  @Get('getAccessTokenForClientId')
+  async getAccessTokenForClientId(@Headers('authorization') token: string, @Query('clientId') clientId: string) {
+    return this.runWithErrorCatchAndAuthentication('getAccessTokenForClientId', `for clientId ${clientId}`, token, async () => {
+      return await this.transactionsService.getAccessTokenForClientId(clientId);
+    });
+  }
+
+  @Post('addEntity')
+  async addEntity(@Headers('authorization') token: string, @Body() addEntityDto: AddEntityDto) {
+    return this.runWithErrorCatchAndAuthentication('addEntity', `for clientId ${addEntityDto.clientId}`, token, async () => {
+      await this.transactionsService.addEntity(addEntityDto.clientId, addEntityDto.accessToken, addEntityDto.providerEntityId);
+    });
+  }
+
+  @Get('getTransactions')
+  async getTransactions(
+    @Headers('authorization') token: string,
+    @Query('clientId') clientId: string,
+    @Query('sortKey') sortKey: string,
+    @Query('sortDirection') sortDirection: string,
+    @Query('pageSize') pageSize: number,
+    @Query('currentPage') currentPage: number
+  ) {
+    return this.runWithErrorCatchAndAuthentication('getTransactions', `for clientId ${clientId}`, token, async () => {
+      return await this.transactionsService.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage);
+    });
+  }
+
+  private async runWithErrorCatchAndAuthentication(methodName: string, identifier: string, token: string, func: () => Promise<any>) {
     try {
-      this.logger.info(`Starting method beginTransactionsSync for clientId ${clientId}.`)
+      this.logger.info(`Starting method ${methodName} ${identifier}.`);
       await this.authentication.verifyJwt(token);
 
-      return await this.transactionsService.transactionsSync(clientId);
+      return await func();
     } catch (error: any) {
       console.log(error);
       if (error instanceof JOSEError) {
@@ -35,47 +69,9 @@ export class AppController {
         });
       }
 
-      throw new InternalServerErrorException('Failed to sync transactions.');
+      throw new InternalServerErrorException(`Failed to method ${methodName}.`);
     } finally {
-      this.logger.info(`Ending method beginTransactionsSync for clientId ${clientId}.`);
-    }
-  }
-
-  @Get('getAccessTokenForClientId')
-  async getAccessTokenForClientId(@Headers('authorization') token: string, @Query('clientId') clientId: string) {
-    try {
-      this.logger.info(`Starting method getAccessTokenForClientId for clientId ${clientId}.`);
-      await this.authentication.verifyJwt(token);
-
-      return await this.transactionsService.getAccessTokenForClientId(clientId);
-    } catch (error) {
-      if (error instanceof JOSEError) {
-        console.log(error);
-        throw new UnauthorizedException('Authentication failed');
-      }
-      console.log(error);
-      throw new InternalServerErrorException('Failed to get client ID.');
-    } finally {
-      this.logger.info(`Ending method getAccessTokenForClientId for clientId ${clientId}.`);
-    }
-  }
-
-  @Post('addEntity')
-  async addEntity(@Headers('authorization') token: string, @Body() addEntityDto: AddEntityDto) {
-    try {
-      this.logger.info(`Starting method addEntity for clientId ${addEntityDto.clientId}.`);
-      await this.authentication.verifyJwt(token);
-
-      await this.transactionsService.addEntity(addEntityDto.clientId, addEntityDto.accessToken, addEntityDto.providerEntityId);
-    } catch (error) {
-      if (error instanceof JOSEError) {
-        console.log(error);
-        throw new UnauthorizedException('Authentication failed');
-      }
-      console.log(error);
-      throw new InternalServerErrorException('Failed to add entity.');
-    } finally {
-      this.logger.info(`Ending method addEntity for clientId ${addEntityDto.clientId}.`);
+      this.logger.info(`Ending method getTransactions ${identifier}.`);
     }
   }
 }

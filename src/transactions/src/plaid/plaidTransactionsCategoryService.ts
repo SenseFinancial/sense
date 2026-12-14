@@ -1,0 +1,282 @@
+
+import { Injectable } from '@nestjs/common';
+import { Logger } from '../infrastructure/logger';
+import { CATEGORIES } from "../categories";
+
+@Injectable()
+export class PlaidTransactionsCategoryService {
+    private PLAID_CATEGORY_MAP = new Map<string, Category>();
+
+    constructor(private readonly logger: Logger) {
+        for (const [code, plaidCategories] of Object.entries(
+            PLAID_CATEGORY_GROUPS
+        ) as [CategoryCode, string[]][]) {
+            for (const plaidCategory of plaidCategories) {
+                const category = CATEGORIES.find(
+                    (category) => category.code === code
+                );
+                if (!category) {
+                    console.log(`Category code ${code} was not found in category.ts list.`);
+                    continue;
+                }
+                this.PLAID_CATEGORY_MAP.set(plaidCategory, category);
+            }
+        }
+    }
+
+    getCategoryFromPlaidCategory = (
+        plaidCategory: string
+    ): Category | undefined => {
+        const category = this.PLAID_CATEGORY_MAP.get(plaidCategory);
+
+        if (!category) {
+            this.logger.info(`Plaid category ${plaidCategory} does't map into a Sense category in plaidTransactionsCategoryService.`);
+        }
+
+        return category;
+    }
+}
+
+type Category = (typeof CATEGORIES)[number];
+type CategoryCode = Category["code"];
+
+const PLAID_CATEGORY_GROUPS: Record<CategoryCode, string[]> = {
+    PRODUCT_OR_SERVICE_SALE: [
+        "INCOME_CONTRACTOR",
+        "INCOME_GIG_ECONOMY",
+    ],
+
+    LOAN: [
+        "LOAN_DISBURSEMENTS_AUTO",
+        "LOAN_DISBURSEMENTS_CASH_ADVANCES",
+        "LOAN_DISBURSEMENTS_EWA",
+        "LOAN_DISBURSEMENTS_MORTGAGE",
+        "LOAN_DISBURSEMENTS_PERSONAL",
+        "LOAN_DISBURSEMENTS_STUDENT",
+        "LOAN_DISBURSEMENTS_OTHER_DISBURSEMENT",
+    ],
+
+    OWNER_CONTRIBUTION: [],
+
+    OTHER_INCOME: [
+        "INCOME_CHILD_SUPPORT",
+        "INCOME_DIVIDENDS",
+        "INCOME_INTEREST_EARNED",
+        "INCOME_LONG_TERM_DISABILITY",
+        "INCOME_MILITARY",
+        "INCOME_RENTAL",
+        "INCOME_RETIREMENT_PENSION",
+        "INCOME_SALARY",
+        "INCOME_TAX_REFUND",
+        "INCOME_UNEMPLOYMENT",
+        "INCOME_OTHER",
+    ],
+
+    RAW_MATERIAL: [
+        "FOOD_AND_DRINK_GROCERIES",
+    ],
+
+    DIRECT_LABOUR: [],
+
+    MANUFACTURING_SUPPLY: [],
+
+    SHIPPING_COST: [
+        "GENERAL_SERVICES_POSTAGE_AND_SHIPPING",
+    ],
+
+    SALARY_OR_WAGE: [],
+
+    SOFTWARE_OR_SUBSCRIPTION: [],
+
+    TRANSPORTATION: [
+        "TRANSPORTATION_BIKES_AND_SCOOTERS",
+        "TRANSPORTATION_GAS",
+        "TRANSPORTATION_PARKING",
+        "TRANSPORTATION_PUBLIC_TRANSIT",
+        "TRANSPORTATION_TAXIS_AND_RIDE_SHARES",
+        "TRANSPORTATION_TOLLS",
+        "TRANSPORTATION_OTHER_TRANSPORTATION",
+        "GENERAL_SERVICES_AUTOMOTIVE",
+    ],
+
+    TELEPHONE: [
+        "RENT_AND_UTILITIES_TELEPHONE",
+    ],
+
+    INTERNET: [
+        "RENT_AND_UTILITIES_INTERNET_AND_CABLE",
+    ],
+
+    SECURITY: [
+        "HOME_IMPROVEMENT_SECURITY",
+    ],
+
+    WATER: [
+        "RENT_AND_UTILITIES_WATER",
+    ],
+
+    LICENSE_OR_PERMIT: [],
+
+    MAINTENANCE_OR_REPAIR: [
+        "HOME_IMPROVEMENT_REPAIR_AND_MAINTENANCE",
+        "HOME_IMPROVEMENT_HARDWARE",
+    ],
+
+    RENT_OR_LEASE_PAYMENT: [
+        "RENT_AND_UTILITIES_RENT",
+        "GENERAL_SERVICES_STORAGE",
+    ],
+
+    GAS_AND_ELECTRICITY: [
+        "RENT_AND_UTILITIES_GAS_AND_ELECTRICITY",
+    ],
+
+    OTHER_UTILITY: [
+        "RENT_AND_UTILITIES_SEWAGE_AND_WASTE_MANAGEMENT",
+        "RENT_AND_UTILITIES_OTHER_UTILITIES",
+    ],
+
+    MARKETING_OR_ADVERTISING: [],
+
+    PROFESSIONAL_SERVICE: [
+        "GENERAL_SERVICES_ACCOUNTING_AND_FINANCIAL_PLANNING",
+        "GENERAL_SERVICES_CONSULTING_AND_LEGAL",
+    ],
+
+    EQUIPMENT_PURCHASE: [
+        "HOME_IMPROVEMENT_FURNITURE",
+        "GENERAL_MERCHANDISE_ELECTRONICS",
+    ],
+
+    BUILDING_IMPROVEMENT: [
+        "HOME_IMPROVEMENT_OTHER_HOME_IMPROVEMENT",
+    ],
+
+    INCOME_TAX: [
+        "GOVERNMENT_AND_NON_PROFIT_TAX_PAYMENT",
+    ],
+
+    SALES_TAX: [],
+
+    PAYROLL_TAX: [],
+
+    PROPERTY_TAX: [],
+
+    INTEREST_PAYMENT: [
+        "BANK_FEES_INTEREST_CHARGE",
+    ],
+
+    MEDICAL: [
+        "MEDICAL_DENTAL_CARE",
+        "MEDICAL_EYE_CARE",
+        "MEDICAL_NURSING_CARE",
+        "MEDICAL_PHARMACIES_AND_SUPPLEMENTS",
+        "MEDICAL_PRIMARY_CARE",
+        "MEDICAL_VETERINARY_SERVICES",
+        "MEDICAL_OTHER_MEDICAL",
+    ],
+
+    PRINCIPAL_REPAYMENT: [
+        "LOAN_PAYMENTS_BNPL",
+        "LOAN_PAYMENTS_CAR_PAYMENT",
+        "LOAN_PAYMENTS_CASH_ADVANCES",
+        "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT",
+        "LOAN_PAYMENTS_EWA",
+        "LOAN_PAYMENTS_MORTGAGE_PAYMENT",
+        "LOAN_PAYMENTS_PERSONAL_LOAN_PAYMENT",
+        "LOAN_PAYMENTS_STUDENT_LOAN_PAYMENT",
+        "LOAN_PAYMENTS_OTHER_PAYMENT",
+    ],
+
+    TRAVEL: [
+        "TRAVEL_FLIGHTS",
+        "TRAVEL_LODGING",
+        "TRAVEL_RENTAL_CARS",
+        "TRAVEL_OTHER_TRAVEL",
+    ],
+
+    INSURANCE: [
+        "GENERAL_SERVICES_INSURANCE",
+    ],
+
+    OFFICE_SUPPLIES: [
+        "GENERAL_MERCHANDISE_OFFICE_SUPPLIES",
+    ],
+
+    MEAL_OR_ENTERTAINMENT: [
+        "ENTERTAINMENT_CASINOS_AND_GAMBLING",
+        "ENTERTAINMENT_MUSIC_AND_AUDIO",
+        "ENTERTAINMENT_SPORTING_EVENTS_AMUSEMENT_PARKS_AND_MUSEUMS",
+        "ENTERTAINMENT_TV_AND_MOVIES",
+        "ENTERTAINMENT_VIDEO_GAMES",
+        "ENTERTAINMENT_OTHER_ENTERTAINMENT",
+        "FOOD_AND_DRINK_BEER_WINE_AND_LIQUOR",
+        "FOOD_AND_DRINK_COFFEE",
+        "FOOD_AND_DRINK_FAST_FOOD",
+        "FOOD_AND_DRINK_RESTAURANT",
+        "FOOD_AND_DRINK_VENDING_MACHINES",
+        "FOOD_AND_DRINK_OTHER_FOOD_AND_DRINK",
+    ],
+
+    BANK_FEES: [
+        "BANK_FEES_ATM_FEES",
+        "BANK_FEES_INSUFFICIENT_FUNDS",
+        "BANK_FEES_FOREIGN_TRANSACTION_FEES",
+        "BANK_FEES_OVERDRAFT_FEES",
+        "BANK_FEES_LATE_FEES",
+        "BANK_FEES_CASH_ADVANCE",
+        "BANK_FEES_OTHER_BANK_FEES",
+    ],
+
+    OWNER_DRAWINGS: [],
+
+    CONTINUING_EDUCATION: [
+        "GENERAL_SERVICES_EDUCATION",
+    ],
+
+    CHARITABLE_CONTRIBUTION: [
+        "GOVERNMENT_AND_NON_PROFIT_DONATIONS",
+    ],
+
+    OTHER: [
+        "GENERAL_MERCHANDISE_BOOKSTORES_AND_NEWSSTANDS",
+        "GENERAL_MERCHANDISE_CLOTHING_AND_ACCESSORIES",
+        "GENERAL_MERCHANDISE_CONVENIENCE_STORES",
+        "GENERAL_MERCHANDISE_DEPARTMENT_STORES",
+        "GENERAL_MERCHANDISE_DISCOUNT_STORES",
+        "GENERAL_MERCHANDISE_GIFTS_AND_NOVELTIES",
+        "GENERAL_MERCHANDISE_ONLINE_MARKETPLACES",
+        "GENERAL_MERCHANDISE_PET_SUPPLIES",
+        "GENERAL_MERCHANDISE_SPORTING_GOODS",
+        "GENERAL_MERCHANDISE_SUPERSTORES",
+        "GENERAL_MERCHANDISE_TOBACCO_AND_VAPE",
+        "GENERAL_MERCHANDISE_OTHER_GENERAL_MERCHANDISE",
+        "PERSONAL_CARE_GYMS_AND_FITNESS_CENTERS",
+        "PERSONAL_CARE_HAIR_AND_BEAUTY",
+        "PERSONAL_CARE_LAUNDRY_AND_DRY_CLEANING",
+        "PERSONAL_CARE_OTHER_PERSONAL_CARE",
+        "GENERAL_SERVICES_CHILDCARE",
+        "GENERAL_SERVICES_OTHER_GENERAL_SERVICES",
+        "GOVERNMENT_AND_NON_PROFIT_GOVERNMENT_DEPARTMENTS_AND_AGENCIES",
+        "GOVERNMENT_AND_NON_PROFIT_OTHER_GOVERNMENT_AND_NON_PROFIT",
+        "OTHER_OTHER",
+    ],
+
+    TRANSFER: [
+        "TRANSFER_IN_ACCOUNT_TRANSFER",
+        "TRANSFER_IN_DEPOSIT",
+        "TRANSFER_IN_INVESTMENT_AND_RETIREMENT_FUNDS",
+        "TRANSFER_IN_SAVINGS",
+        "TRANSFER_IN_TRANSFER_IN_FROM_APPS",
+        "TRANSFER_IN_WIRE",
+        "TRANSFER_IN_OTHER_TRANSFER_IN",
+        "TRANSFER_OUT_ACCOUNT_TRANSFER",
+        "TRANSFER_OUT_CRYPTO",
+        "TRANSFER_OUT_INVESTMENT_AND_RETIREMENT_FUNDS",
+        "TRANSFER_OUT_SAVINGS",
+        "TRANSFER_OUT_TRANSFER_OUT_FROM_APPS",
+        "TRANSFER_OUT_WIRE",
+        "TRANSFER_OUT_WITHDRAWAL",
+        "TRANSFER_OUT_OTHER_TRANSFER_OUT",
+    ],
+};
