@@ -1,4 +1,5 @@
 export default interface FilterDto {
     description: string,
-    merchantName: string
+    merchantName: string,
+    accountName: string
 }

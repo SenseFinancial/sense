@@ -23,7 +23,8 @@ export default function Transactions() {
 
     const defaultFilter = {
         description: '',
-        merchantName: ''
+        merchantName: '',
+        accountName: ''
     };
     const [filter, setFilter] = useState({ ...defaultFilter });
     const [tempFilter, setTempFilter] = useState({ ...defaultFilter });
@@ -129,6 +130,17 @@ export default function Transactions() {
                             placeholder="Search description"
                             value={tempFilter.description}
                             onChange={(e) => setTempFilter({ ...tempFilter, description: e.target.value })}
+                            onKeyDown={handleKeyDown}
+                            className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
+                        />
+                    </div>
+                    <div className="relative">
+                        <div className="text-xs text-gray-500">Account</div>
+                        <input
+                            type="text"
+                            placeholder="Search account"
+                            value={tempFilter.accountName}
+                            onChange={(e) => setTempFilter({ ...tempFilter, accountName: e.target.value })}
                             onKeyDown={handleKeyDown}
                             className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
                         />
