@@ -96,6 +96,11 @@ export default function Transactions() {
         setFilter(tempFilter);
     }
 
+    function resetFilter() {
+        setFilter(defaultFilter);
+        setTempFilter(defaultFilter);
+    }
+
     return (
         <CheckSignIn>
             <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -116,6 +121,7 @@ export default function Transactions() {
                         />
                     </div>
                     <Button onClick={filterTransactions}>Search</Button>
+                    <Button onClick={resetFilter}>Reset</Button>
                 </div>
             </div>
             <div className="w-fit min-w-full rounded-lg border border-gray-200 shadow-sm">
