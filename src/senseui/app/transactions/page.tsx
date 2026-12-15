@@ -1,10 +1,13 @@
 "use client"
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import CheckSignIn from "../component/check-sign-in";
 import axios from 'axios';
 import authClient from '@/app/auth/auth-client';
 import Toast from "../component/toast";
-import { getCategoryByCode } from "../categories";
+import { Category, getCategoryByCode, getCategoryList } from "../categories";
+import Button from "../component/button";
+import DateRangePickerInput from "../component/daterangepicker";
+import Dropdown from "../component/dropdown";
 
 type SortDirection = "asc" | "desc";
 
@@ -19,6 +22,21 @@ export default function Transactions() {
     const [currentPage, setCurrentPage] = useState(1);
     const [pageCount, setPageCount] = useState(0);
     const [totalTransactions, setTotalTransactions] = useState(0);
+    const [resetTriggerCount, setResetTriggerCount] = useState(0);
+
+    const defaultFilter = {
+        description: '',
+        merchantName: '',
+        accountName: '',
+        startDate: '',
+        endDate: '',
+        minimumAmount: '',
+        maximumAmount: '',
+        categoryList: [] as string[],
+        uncategorized: false
+    };
+    const [filter, setFilter] = useState({ ...defaultFilter });
+    const [tempFilter, setTempFilter] = useState({ ...defaultFilter });
 
     useEffect(() => {
         async function getTransactions() {
@@ -27,7 +45,7 @@ export default function Transactions() {
                 if (!clientId)
                     return;
 
-                const response = await axios.get(`/api/transactions/get?clientId=${clientId}&sortKey=${sortKey}&sortDirection=${sortDirection}&pageSize=${pageSize}&currentPage=${currentPage}`);
+                const response = await axios.get(`/api/transactions/get?clientId=${clientId}&sortKey=${sortKey}&sortDirection=${sortDirection}&pageSize=${pageSize}&currentPage=${currentPage}&filter=${JSON.stringify(filter)}`);
                 setTransactions(response.data.transactions);
                 setPageCount(Math.ceil(response.data.count / pageSize));
                 setTotalTransactions(response.data.count);
@@ -36,7 +54,7 @@ export default function Transactions() {
             }
         }
         getTransactions();
-    }, [session, sortKey, sortDirection, pageSize, currentPage]);
+    }, [session, sortKey, sortDirection, pageSize, currentPage, filter]);
 
     const formatters: Record<string, Intl.NumberFormat> = {};
     function getMoneyFormatter(currencyCode: string) {
@@ -78,8 +96,139 @@ export default function Transactions() {
         else setCurrentPage(newCurrentPage);
     }
 
+    function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            filterTransactions();
+        }
+    }
+
+    function filterTransactions() {
+        setFilter(tempFilter);
+    }
+
+    function resetFilter() {
+        setFilter(defaultFilter);
+        setTempFilter(defaultFilter);
+        setResetTriggerCount(resetTriggerCount + 1);
+    }
+
+    function updateArray(array: any[], item: any, shouldInclude: boolean) {
+        const filtered = array.filter((i: any) => i !== item);
+        return shouldInclude ? [...filtered, item] : filtered;
+    }
+
     return (
         <CheckSignIn>
+            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-lg font-semibold text-gray-900">Transactions</h2>
+                    <p className="text-sm text-gray-500">Manage and view transactions used for analytics</p>
+                </div>
+            </div>
+            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:items-end sm:justify-between sm:w-6xl">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center flex-wrap">
+                    <div className="relative">
+                        <div className="text-xs text-gray-500">Date</div>
+                        <DateRangePickerInput onChange={({ start, end }) => setTempFilter({ ...tempFilter, startDate: start, endDate: end })} resetSignal={resetTriggerCount} />
+                    </div>
+                    <div className="relative">
+                        <div className="text-xs text-gray-500">Merchant</div>
+                        <input
+                            type="text"
+                            placeholder="Search merchant"
+                            value={tempFilter.merchantName}
+                            onChange={(e) => setTempFilter({ ...tempFilter, merchantName: e.target.value })}
+                            onKeyDown={handleKeyDown}
+                            className="w-full rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
+                        />
+                    </div>
+                    <div className="relative">
+                        <div className="text-xs text-gray-500">Amount</div>
+                        <div className="flex items-center">
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    className="block w-34 rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    placeholder="Enter minimum"
+                                    value={tempFilter.minimumAmount}
+                                    onChange={(e) => setTempFilter({ ...tempFilter, minimumAmount: e.target.value })}
+                                    onKeyDown={handleKeyDown}
+                                />
+                            </div>
+                            <span className="mx-2 text-body">to</span>
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    className="block w-34 rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    placeholder="Enter maximum"
+                                    value={tempFilter.maximumAmount}
+                                    onChange={(e) => setTempFilter({ ...tempFilter, maximumAmount: e.target.value })}
+                                    onKeyDown={handleKeyDown}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    <div className="relative">
+                        <div className="text-xs text-gray-500">Description</div>
+                        <input
+                            type="text"
+                            placeholder="Search description"
+                            value={tempFilter.description}
+                            onChange={(e) => setTempFilter({ ...tempFilter, description: e.target.value })}
+                            onKeyDown={handleKeyDown}
+                            className="w-full rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
+                        />
+                    </div>
+                    <div className="relative">
+                        <div className="text-xs text-gray-500">Account</div>
+                        <input
+                            type="text"
+                            placeholder="Search account"
+                            value={tempFilter.accountName}
+                            onChange={(e) => setTempFilter({ ...tempFilter, accountName: e.target.value })}
+                            onKeyDown={handleKeyDown}
+                            className="w-full rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-48"
+                        />
+                    </div>
+                    <div>
+                        <div className="text-xs text-gray-500">Category</div>
+                        <Dropdown
+                            items={getCategoryList()}
+                            getItemKey={(category: Category) => category.code}
+                            getItemName={(category: Category) => category.name}
+                            selected={tempFilter.categoryList}
+                            onItemChange={(category, isSelected) => {
+                                setTempFilter({
+                                    ...tempFilter, categoryList:
+                                        isSelected
+                                            ? [...tempFilter.categoryList, category.code]
+                                            : tempFilter.categoryList.filter((item) => item !== category.code)
+                                })
+                            }
+                            }
+                        />
+                    </div>
+                    <div className="">
+                        <div className="flex items-center rounded-md border mt-4 h-10 border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+                            <input
+                                id="bordered-checkbox-1"
+                                type="checkbox"
+                                checked={tempFilter.uncategorized}
+                                onChange={(e) => setTempFilter({ ...tempFilter, uncategorized: e.target.checked })}
+                                name="bordered-checkbox"
+                                className="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft" />
+                            <label htmlFor="bordered-checkbox-1" className="select-none w-full py-4 ms-2 text-sm font-medium text-heading">
+                                Uncategorized
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <Button className="mr-2" onClick={filterTransactions}>Search</Button>
+                    <Button onClick={resetFilter}>Reset</Button>
+                </div>
+            </div>
             <div className="w-fit min-w-full rounded-lg border border-gray-200 shadow-sm">
                 <table className="min-w-full divide-y divide-gray-200 bg-white text-left text-sm">
                     <thead className="sticky top-0 z-10 shadow-sm bg-gray-50 font-semibold text-gray-900">
@@ -137,7 +286,7 @@ export default function Transactions() {
                 </table>
                 <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 bg-white px-6 py-3 sm:flex-row">
                     <p className="text-sm text-gray-600">
-                        Showing <span className="font-medium text-gray-900">1</span> to <span className="font-medium text-gray-900">10</span> of <span className="font-medium text-gray-900">{totalTransactions}</span> results
+                        Showing <span className="font-medium text-gray-900">1</span> to <span className="font-medium text-gray-900">{transactions.length}</span> of <span className="font-medium text-gray-900">{totalTransactions}</span> results
                     </p>
 
                     <nav aria-label="Table pagination" className="inline-flex -space-x-px rounded-md shadow-xs">

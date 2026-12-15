@@ -4,6 +4,7 @@ import { Transaction as PlaidTransaction, AccountBase as PlaidAccount, RemovedTr
 import { Logger } from '../infrastructure/logger';
 import { PoolFactory } from './poolFactory';
 import { Encryption } from '../infrastructure/encryption';
+import FilterDto from '../dto/FilterDto';
 
 @Injectable()
 export class Database implements OnApplicationShutdown {
@@ -227,7 +228,7 @@ export class Database implements OnApplicationShutdown {
         return result.rows[0].providerEntityId;
     }
 
-    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string, pageSize: number, currentPage: number) => {
+    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string, pageSize: number, currentPage: number, filter: FilterDto) => {
         const allowedColumns = ['date', 'merchantName', 'amount', 'originalDescription', 'accountName', 'category'];
         const allowedDirections = ['ASC', 'DESC', 'asc', 'desc'];
 
@@ -237,8 +238,49 @@ export class Database implements OnApplicationShutdown {
             : 'DESC';
         const offset = pageSize * (currentPage - 1);
 
-        const result = await this.pool.query(
-            `SELECT public.transaction.id, public.transaction."createdAt", public.transaction."modifiedAt", 
+        const conditions: string[] = [];
+        const values: any[] = [clientId];
+
+        if (filter.description) {
+            values.push(`%${filter.description}%`);
+            conditions.push(`"originalDescription" ILIKE $${values.length}`);
+        }
+        if (filter.merchantName) {
+            values.push(`%${filter.merchantName}%`);
+            conditions.push(`"merchantName" ILIKE $${values.length}`);
+        }
+        if (filter.accountName) {
+            values.push(`%${filter.accountName}%`);
+            conditions.push(`"accountName" ILIKE $${values.length}`);
+        }
+        if (filter.startDate && filter.endDate) {
+            values.push(`%${filter.startDate}%`);
+            values.push(`%${filter.endDate}%`);
+            conditions.push(`"date" BETWEEN $${values.length - 1} AND $${values.length}`);
+        }
+        if (filter.minimumAmount) {
+            values.push(filter.minimumAmount);
+            conditions.push(`"amount" >= $${values.length}`);
+        }
+        if (filter.maximumAmount) {
+            values.push(filter.maximumAmount);
+            conditions.push(`"amount" <= $${values.length}`);
+        }
+        if (filter.categoryList && filter.categoryList.length > 0) {
+            const categoryConditions: string[] = []
+            filter.categoryList.forEach(categoryCode => {
+                values.push(categoryCode);
+                categoryConditions.push(`"category" = $${values.length}`);
+            });
+            conditions.push(categoryConditions.join(' OR '));
+        }
+        if (filter.uncategorized) {
+            conditions.push("category IS NULL")
+        }
+
+        const whereClause = conditions.length > 0 ? (' AND ' + conditions.join(' AND ')) : '';
+
+        const transactionsQuery = `SELECT public.transaction.id, public.transaction."createdAt", public.transaction."modifiedAt", 
 	            "accountId", public.transaction."providerAccountId", "providerTransactionId", amount, 
 	            "currencyCode", date, address, city, region, "postalCode", "countryCode", "merchantName", 
 	            "originalDescription", "paymentChannel", public.transaction.type, "merchantEntityId", 
@@ -247,21 +289,19 @@ export class Database implements OnApplicationShutdown {
             FROM public.transaction
             INNER JOIN public.account on public.transaction."accountId" = public.account.id
             INNER JOIN public.entity on public.account."entityId" = public.entity.id
-            WHERE public.entity."clientId" = $1
+            WHERE public.entity."clientId" = $1 ${whereClause}
             ORDER BY "${column}" ${direction}
-            OFFSET ${offset} LIMIT ${pageSize}`,
-            [clientId]
-        );
+            OFFSET ${offset} LIMIT ${pageSize}`;
 
-        const count = await this.pool.query(`
+        const countQuery = `
             SELECT COUNT(*) 
             FROM public.transaction 
             INNER JOIN public.account on public.transaction."accountId" = public.account.id
             INNER JOIN public.entity on public.account."entityId" = public.entity.id
-            WHERE public.entity."clientId" = $1`,
-            [clientId]
-        );
+            WHERE public.entity."clientId" = $1 ${whereClause}`;
 
+        const result = await this.pool.query(transactionsQuery, values);
+        const count = await this.pool.query(countQuery, values);
         return { transactions: result.rows, count: parseInt(count.rows[0].count) };
     }
 

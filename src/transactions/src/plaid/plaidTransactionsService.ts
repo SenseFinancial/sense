@@ -5,6 +5,7 @@ import { Logger } from '../infrastructure/logger';
 import { TransactionsUpdateStatus as PlaidTransactionsUpdateStatus } from 'plaid';
 import TransactionsUpdateStatus from '../transactionsUpdateStatus';
 import { PlaidTransactionsCategoryService } from './plaidTransactionsCategoryService';
+import FilterDto from '../dto/FilterDto';
 
 @Injectable()
 export class PlaidTransactionsService {
@@ -94,7 +95,7 @@ export class PlaidTransactionsService {
         await this.database.addOrUpdateEntity(providerEntityId, 'NO_UPDATE_REQUESTED', null, null, accessToken, clientId);
     };
 
-    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string, pageSize: number, currentPage: number) => {
-        return await this.database.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage);
+    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string, pageSize: number, currentPage: number, filter: FilterDto) => {
+        return await this.database.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage, filter);
     };
 }

@@ -2,6 +2,10 @@ export function getCategoryByCode(code: string): Category | undefined {
     return CATEGORIES_MAP.get(code);
 }
 
+export function getCategoryList(): Category[] {
+    return categoryList; // built at startup so we aren't building it all the time
+}
+
 export type Category = {
     code: string;
     description: string;
@@ -257,3 +261,9 @@ const CATEGORIES_MAP = new Map<string, Category>([
         type: "Transfer"
     }]
 ]);
+
+const categoryList: Category[] = createCategoryList();
+
+function createCategoryList() {
+    return Array.from(CATEGORIES_MAP.values()).sort((a, b) => a.name.localeCompare(b.name));
+}
