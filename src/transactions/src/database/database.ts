@@ -274,6 +274,9 @@ export class Database implements OnApplicationShutdown {
             });
             conditions.push(categoryConditions.join(' OR '));
         }
+        if (filter.uncategorized) {
+            conditions.push("category IS NULL")
+        }
 
         const whereClause = conditions.length > 0 ? (' AND ' + conditions.join(' AND ')) : '';
 

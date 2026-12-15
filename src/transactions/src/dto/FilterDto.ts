@@ -6,5 +6,6 @@ export default interface FilterDto {
     endDate: string,
     minimumAmount: string,
     maximumAmount: string,
-    categoryList: string[]
+    categoryList: string[],
+    uncategorized: boolean
 }

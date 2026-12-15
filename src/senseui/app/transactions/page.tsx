@@ -32,7 +32,8 @@ export default function Transactions() {
         endDate: '',
         minimumAmount: '',
         maximumAmount: '',
-        categoryList: [] as string[]
+        categoryList: [] as string[],
+        uncategorized: false
     };
     const [filter, setFilter] = useState({ ...defaultFilter });
     const [tempFilter, setTempFilter] = useState({ ...defaultFilter });
@@ -207,6 +208,20 @@ export default function Transactions() {
                             }
                             }
                         />
+                    </div>
+                    <div className="">
+                        <div className="flex items-center rounded-md border mt-4 h-10 border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+                            <input
+                                id="bordered-checkbox-1"
+                                type="checkbox"
+                                checked={tempFilter.uncategorized}
+                                onChange={(e) => setTempFilter({ ...tempFilter, uncategorized: e.target.checked })}
+                                name="bordered-checkbox"
+                                className="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft" />
+                            <label htmlFor="bordered-checkbox-1" className="select-none w-full py-4 ms-2 text-sm font-medium text-heading">
+                                Uncategorized
+                            </label>
+                        </div>
                     </div>
                 </div>
                 <div>
