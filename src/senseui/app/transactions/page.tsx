@@ -4,9 +4,10 @@ import CheckSignIn from "../component/check-sign-in";
 import axios from 'axios';
 import authClient from '@/app/auth/auth-client';
 import Toast from "../component/toast";
-import { getCategoryByCode } from "../categories";
+import { Category, getCategoryByCode, getCategoryList } from "../categories";
 import Button from "../component/button";
 import DateRangePickerInput from "../component/daterangepicker";
+import Dropdown from "../component/dropdown";
 
 type SortDirection = "asc" | "desc";
 
@@ -30,7 +31,8 @@ export default function Transactions() {
         startDate: '',
         endDate: '',
         minimumAmount: '',
-        maximumAmount: ''
+        maximumAmount: '',
+        categoryList: [] as string[]
     };
     const [filter, setFilter] = useState({ ...defaultFilter });
     const [tempFilter, setTempFilter] = useState({ ...defaultFilter });
@@ -110,6 +112,11 @@ export default function Transactions() {
         setResetTriggerCount(resetTriggerCount + 1);
     }
 
+    function updateArray(array: any[], item: any, shouldInclude: boolean) {
+        const filtered = array.filter((i: any) => i !== item);
+        return shouldInclude ? [...filtered, item] : filtered;
+    }
+
     return (
         <CheckSignIn>
             <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -118,8 +125,8 @@ export default function Transactions() {
                     <p className="text-sm text-gray-500">Manage and view transactions used for analytics</p>
                 </div>
             </div>
-            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:items-end sm:justify-between">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:items-end sm:justify-between sm:w-6xl">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center flex-wrap">
                     <div className="relative">
                         <div className="text-xs text-gray-500">Date</div>
                         <DateRangePickerInput onChange={({ start, end }) => setTempFilter({ ...tempFilter, startDate: start, endDate: end })} resetSignal={resetTriggerCount} />
@@ -141,7 +148,7 @@ export default function Transactions() {
                             <div className="relative">
                                 <input
                                     type="text"
-                                    className="block w-40 rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="block w-34 rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                                     placeholder="Enter minimum"
                                     value={tempFilter.minimumAmount}
                                     onChange={(e) => setTempFilter({ ...tempFilter, minimumAmount: e.target.value })}
@@ -152,7 +159,7 @@ export default function Transactions() {
                             <div className="relative">
                                 <input
                                     type="text"
-                                    className="block w-40 rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="block w-34 rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                                     placeholder="Enter maximum"
                                     value={tempFilter.maximumAmount}
                                     onChange={(e) => setTempFilter({ ...tempFilter, maximumAmount: e.target.value })}
@@ -180,7 +187,25 @@ export default function Transactions() {
                             value={tempFilter.accountName}
                             onChange={(e) => setTempFilter({ ...tempFilter, accountName: e.target.value })}
                             onKeyDown={handleKeyDown}
-                            className="w-full rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
+                            className="w-full rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-48"
+                        />
+                    </div>
+                    <div>
+                        <div className="text-xs text-gray-500">Category</div>
+                        <Dropdown
+                            items={getCategoryList()}
+                            getItemKey={(category: Category) => category.code}
+                            getItemName={(category: Category) => category.name}
+                            selected={tempFilter.categoryList}
+                            onItemChange={(category, isSelected) => {
+                                setTempFilter({
+                                    ...tempFilter, categoryList:
+                                        isSelected
+                                            ? [...tempFilter.categoryList, category.code]
+                                            : tempFilter.categoryList.filter((item) => item !== category.code)
+                                })
+                            }
+                            }
                         />
                     </div>
                 </div>

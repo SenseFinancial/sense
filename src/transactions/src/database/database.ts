@@ -266,6 +266,14 @@ export class Database implements OnApplicationShutdown {
             values.push(filter.maximumAmount);
             conditions.push(`"amount" <= $${values.length}`);
         }
+        if (filter.categoryList && filter.categoryList.length > 0) {
+            const categoryConditions: string[] = []
+            filter.categoryList.forEach(categoryCode => {
+                values.push(categoryCode);
+                categoryConditions.push(`"category" = $${values.length}`);
+            });
+            conditions.push(categoryConditions.join(' OR '));
+        }
 
         const whereClause = conditions.length > 0 ? (' AND ' + conditions.join(' AND ')) : '';
 
