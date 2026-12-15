@@ -258,6 +258,14 @@ export class Database implements OnApplicationShutdown {
             values.push(`%${filter.endDate}%`);
             conditions.push(`"date" BETWEEN $${values.length - 1} AND $${values.length}`);
         }
+        if (filter.minimumAmount) {
+            values.push(filter.minimumAmount);
+            conditions.push(`"amount" >= $${values.length}`);
+        }
+        if (filter.maximumAmount) {
+            values.push(filter.maximumAmount);
+            conditions.push(`"amount" <= $${values.length}`);
+        }
 
         const whereClause = conditions.length > 0 ? (' AND ' + conditions.join(' AND ')) : '';
 

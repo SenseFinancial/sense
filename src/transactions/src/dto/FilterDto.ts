@@ -3,5 +3,7 @@ export default interface FilterDto {
     merchantName: string,
     accountName: string,
     startDate: string,
-    endDate: string
+    endDate: string,
+    minimumAmount: string,
+    maximumAmount: string
 }

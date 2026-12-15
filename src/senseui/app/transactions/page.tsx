@@ -28,7 +28,9 @@ export default function Transactions() {
         merchantName: '',
         accountName: '',
         startDate: '',
-        endDate: ''
+        endDate: '',
+        minimumAmount: '',
+        maximumAmount: ''
     };
     const [filter, setFilter] = useState({ ...defaultFilter });
     const [tempFilter, setTempFilter] = useState({ ...defaultFilter });
@@ -116,7 +118,7 @@ export default function Transactions() {
                     <p className="text-sm text-gray-500">Manage and view transactions used for analytics</p>
                 </div>
             </div>
-            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:items-end sm:justify-between">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="relative">
                         <div className="text-xs text-gray-500">Date</div>
@@ -132,6 +134,32 @@ export default function Transactions() {
                             onKeyDown={handleKeyDown}
                             className="w-full rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
                         />
+                    </div>
+                    <div className="relative">
+                        <div className="text-xs text-gray-500">Amount</div>
+                        <div className="flex items-center">
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    className="block w-40 rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    placeholder="Enter minimum"
+                                    value={tempFilter.minimumAmount}
+                                    onChange={(e) => setTempFilter({ ...tempFilter, minimumAmount: e.target.value })}
+                                    onKeyDown={handleKeyDown}
+                                />
+                            </div>
+                            <span className="mx-2 text-body">to</span>
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    className="block w-40 rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    placeholder="Enter maximum"
+                                    value={tempFilter.maximumAmount}
+                                    onChange={(e) => setTempFilter({ ...tempFilter, maximumAmount: e.target.value })}
+                                    onKeyDown={handleKeyDown}
+                                />
+                            </div>
+                        </div>
                     </div>
                     <div className="relative">
                         <div className="text-xs text-gray-500">Description</div>
@@ -155,10 +183,10 @@ export default function Transactions() {
                             className="w-full rounded-md border border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
                         />
                     </div>
-                    <div className="mt-5">
-                        <Button className="mr-2" onClick={filterTransactions}>Search</Button>
-                        <Button onClick={resetFilter}>Reset</Button>
-                    </div>
+                </div>
+                <div>
+                    <Button className="mr-2" onClick={filterTransactions}>Search</Button>
+                    <Button onClick={resetFilter}>Reset</Button>
                 </div>
             </div>
             <div className="w-fit min-w-full rounded-lg border border-gray-200 shadow-sm">
