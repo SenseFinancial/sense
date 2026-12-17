@@ -73,8 +73,8 @@ export class Database implements OnApplicationShutdown {
             const res = await this.pool.query(`SELECT EXISTS(
                  SELECT 1 
                  FROM account 
-                 WHERE "providerAccountId" = $1
-             );`, [account.providerAccountId]);
+                 WHERE "providerAccountId" = $1 AND "entityId" = $2
+             );`, [account.providerAccountId, entityId]);
 
             if (res.rows[0].exists) {
                 await this.pool.query(
@@ -126,12 +126,13 @@ export class Database implements OnApplicationShutdown {
             "merchantEntityId",
             "providerPrimaryCategory",
             "providerDetailedCategory",
-            "category"
+            "category",
+            "balance"
         ) VALUES `;
 
         await Promise.all(transactions.map(async transaction => {
             await this.pool.query(
-                insertSql + "($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)",
+                insertSql + "($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)",
                 [
                     transaction.accountId,
                     transaction.providerAccountId,
@@ -151,7 +152,8 @@ export class Database implements OnApplicationShutdown {
                     transaction.merchantEntityId,
                     transaction.providerPrimaryCategory,
                     transaction.providerDetailedCategory,
-                    transaction.category
+                    transaction.category,
+                    transaction.balance
                 ]
             );
         }));
@@ -175,7 +177,8 @@ export class Database implements OnApplicationShutdown {
                     "merchantEntityId" = $14,
                     "providerPrimaryCategory" = $15,
                     "providerDetailedCategory" = $16,
-                    "category" = $17
+                    "category" = $17,
+                    "balance" = $18
                 WHERE "providerTransactionId" = $1`,
                 [
                     transaction.providerTransactionId,
@@ -194,7 +197,8 @@ export class Database implements OnApplicationShutdown {
                     transaction.merchantEntityId,
                     transaction.providerPrimaryCategory,
                     transaction.providerDetailedCategory,
-                    transaction.category
+                    transaction.category,
+                    transaction.balance
                 ]);
         }));
     };
@@ -280,7 +284,7 @@ export class Database implements OnApplicationShutdown {
 	            "accountId", public.transaction."providerAccountId", "providerTransactionId", amount, 
 	            "currencyCode", date, address, city, region, "postalCode", "countryCode", "merchantName", 
 	            "originalDescription", "paymentChannel", public.transaction.type, "merchantEntityId", 
-	            category,
+	            category, public.transaction.balance as "runningBalance",
 	            name as "accountName", public.account.type as "accountType", public.account.subtype as "accountSubtype"
             FROM public.transaction
             INNER JOIN public.account on public.transaction."accountId" = public.account.id

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Products } from 'plaid';
 import { PlaidClientApiWrapperService } from './plaidClientApiWrapperService';
-import { Logger } from '../infrastructure/logger';
+import { Logger } from '../../infrastructure/logger';
 
 @Injectable()
 export class PlaidAuthenticationService {

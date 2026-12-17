@@ -82,7 +82,7 @@
                     "version": "v2"
                 },
                 "personal_finance_category_icon_url": "https://plaid-category-icons.plaid.com/PFC_TRANSPORTATION.png",
-                "running_balance": null,
+                "running_balance": 5,
                 "transaction_code": "code1",
                 "transaction_id": "gqxyxAMqemuR5aGgQ1vEu7AWDzB7pmcE4485D",
                 "transaction_type": "special",

@@ -3,7 +3,7 @@ export default class Account {
     entityId: number;
     name: string;
     type: string;
-    subtype: string | null;
-    balance: number | null;
-    balanceCurrencyCode: string | null
+    subtype?: string | null;
+    balance: number | null | undefined;
+    balanceCurrencyCode?: string | null
 }

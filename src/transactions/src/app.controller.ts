@@ -1,26 +1,32 @@
 import { Controller, Get, Query, Headers, UnauthorizedException, InternalServerErrorException, Post, Body } from '@nestjs/common';
-import { PlaidTransactionsService } from './plaid/plaidTransactionsService';
+import { PlaidTransactionsService } from './service/plaid/plaidTransactionsService';
 import { Authentication } from './infrastructure/authentication';
 import { JOSEError } from 'jose/errors';
 import { PlaidError } from 'plaid';
 import AddEntityDto from './dto/AddEntityDto';
 import { Logger } from './infrastructure/logger';
+import { AddTransactionsDto } from './dto/AddTransactionsDto';
+import { TransactionsService } from './service/transactionsService';
 
 @Controller()
 export class AppController {
-  constructor(private readonly transactionsService: PlaidTransactionsService, private readonly authentication: Authentication, private readonly logger: Logger) { }
+  constructor(
+    private readonly plaidTransactionsService: PlaidTransactionsService,
+    private readonly transactionsService: TransactionsService,
+    private readonly authentication: Authentication,
+    private readonly logger: Logger) { }
 
   @Get('beginTransactionsSync')
   async beginTransactionsSync(@Headers('authorization') token: string, @Query('clientId') clientId: string) {
     return this.runWithErrorCatchAndAuthentication('beginTransactionsSync', `for clientId ${clientId}`, token, async () => {
-      return await this.transactionsService.transactionsSync(clientId);
+      return await this.plaidTransactionsService.transactionsSync(clientId);
     });
   }
 
   @Get('getAccessTokenForClientId')
   async getAccessTokenForClientId(@Headers('authorization') token: string, @Query('clientId') clientId: string) {
     return this.runWithErrorCatchAndAuthentication('getAccessTokenForClientId', `for clientId ${clientId}`, token, async () => {
-      return await this.transactionsService.getAccessTokenForClientId(clientId);
+      return await this.plaidTransactionsService.getAccessTokenForClientId(clientId);
     });
   }
 
@@ -44,6 +50,13 @@ export class AppController {
     const filter = filterString ? JSON.parse(filterString) : {};
     return this.runWithErrorCatchAndAuthentication('getTransactions', `for clientId ${clientId}`, token, async () => {
       return await this.transactionsService.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage, filter);
+    });
+  }
+
+  @Post('addTransactions')
+  async addTransactions(@Headers('authorization') token: string, @Body() addTransactionsDto: AddTransactionsDto) {
+    return this.runWithErrorCatchAndAuthentication('addTransactions', `for clientId ${addTransactionsDto.clientId}`, token, async () => {
+      await this.transactionsService.addTransactions(addTransactionsDto.clientId, addTransactionsDto.transactions);
     });
   }
 

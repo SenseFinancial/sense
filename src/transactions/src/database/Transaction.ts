@@ -1,7 +1,7 @@
 export default class Transaction {
     accountId?: number | undefined; // shouldn't be allowed to be undefined but challenging to deal with in the .map
     providerAccountId: string;
-    providerTransactionId: string;
+    providerTransactionId?: string;
     amount?: number;
     currencyCode?: string | null;
     date?: string;
@@ -18,4 +18,5 @@ export default class Transaction {
     providerPrimaryCategory?: string | undefined;
     providerDetailedCategory?: string | undefined;
     category?: string | undefined;
+    balance?: number | null | undefined;
 }

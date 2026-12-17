@@ -1,7 +1,7 @@
 
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../infrastructure/logger';
-import { CATEGORIES } from "../categories";
+import { Logger } from '../../infrastructure/logger';
+import { CATEGORIES } from "../../categories";
 
 @Injectable()
 export class PlaidTransactionsCategoryService {

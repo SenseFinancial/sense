@@ -1,14 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PlaidClientApiWrapperService } from './plaidClientApiWrapperService';
-import { Database } from '../database/database';
-import { Logger } from '../infrastructure/logger';
+import { Database } from '../../database/database';
+import { Logger } from '../../infrastructure/logger';
 import { TransactionsUpdateStatus as PlaidTransactionsUpdateStatus, Transaction as PlaidTransaction, AccountBase as PlaidAccount, RemovedTransaction } from 'plaid';
-import TransactionsUpdateStatus from '../transactionsUpdateStatus';
+import TransactionsUpdateStatus from '../../transactionsUpdateStatus';
 import { PlaidTransactionsCategoryService } from './plaidTransactionsCategoryService';
-import FilterDto from '../dto/FilterDto';
-import { TransactionDto } from '../dto/AddTransactionsDto';
-import Account from '../database/Account';
-import Transaction from '../database/Transaction';
+import Account from '../../database/Account';
+import Transaction from '../../database/Transaction';
 
 @Injectable()
 export class PlaidTransactionsService {
@@ -102,7 +100,8 @@ export class PlaidTransactionsService {
         merchantEntityId: plaidTransaction.merchant_entity_id,
         providerPrimaryCategory: plaidTransaction.personal_finance_category?.primary,
         providerDetailedCategory: plaidTransaction.personal_finance_category?.detailed,
-        category: this.category.getCategoryFromPlaidCategory(plaidTransaction.personal_finance_category?.detailed)?.code
+        category: this.category.getCategoryFromPlaidCategory(plaidTransaction.personal_finance_category?.detailed)?.code,
+        balance: plaidTransaction.running_balance
     });
 
     private getTransactionsUpdateStatus = (plaidStatus: string) => {
@@ -121,13 +120,5 @@ export class PlaidTransactionsService {
 
     getAccessTokenForClientId = async (clientId: string) => {
         return await this.database.getAccessTokenForClientId(clientId);
-    };
-
-    addEntity = async (clientId: string, accessToken: string, providerEntityId: string) => {
-        await this.database.addOrUpdateEntity(providerEntityId, 'NO_UPDATE_REQUESTED', null, null, accessToken, clientId);
-    };
-
-    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string, pageSize: number, currentPage: number, filter: FilterDto) => {
-        return await this.database.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage, filter);
     };
 }

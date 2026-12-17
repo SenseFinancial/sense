@@ -5,7 +5,7 @@ export class AddTransactionsDto {
 
 export class TransactionDto {
     date: string;
-    description: string;
-    amount: string;
-    balance: string;
+    description: string | null | undefined;
+    amount: number;
+    balance: number | null | undefined;
 }

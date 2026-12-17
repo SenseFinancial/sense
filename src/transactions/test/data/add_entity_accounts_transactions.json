@@ -147,7 +147,7 @@
                     "version": "v2"
                 },
                 "personal_finance_category_icon_url": "https://plaid-category-icons.plaid.com/PFC_TRANSPORTATION.png",
-                "running_balance": null,
+                "running_balance": 1,
                 "transaction_code": "code",
                 "transaction_id": "gqxyxAMqemuR5aGgQ1vEu7AWDzB7pmcE4485D",
                 "transaction_type": "special",
@@ -404,7 +404,7 @@
                 "merchant_entity_id": "NZAJQ5wYdo1W1p39X5q5gpb15OMe39pj4pJBb",
                 "merchant_name": "Starbucks",
                 "name": "Starbucks",
-                "original_description": "Starbucks",
+                "original_description": "Starbucks addTransactions test",
                 "payment_channel": "in store",
                 "payment_meta": {
                     "by_order_of": null,
@@ -425,7 +425,7 @@
                     "version": "v2"
                 },
                 "personal_finance_category_icon_url": "https://plaid-category-icons.plaid.com/PFC_FOOD_AND_DRINK.png",
-                "running_balance": null,
+                "running_balance": 4,
                 "transaction_code": null,
                 "transaction_id": "AXzGzQwXrBHzN1E8Dg6KfPBrqVZPmyc966r5V",
                 "transaction_type": "place",
@@ -1180,7 +1180,7 @@
                     "version": "v2"
                 },
                 "personal_finance_category_icon_url": "https://plaid-category-icons.plaid.com/PFC_OTHER.png",
-                "running_balance": null,
+                "running_balance": 2,
                 "transaction_code": null,
                 "transaction_id": "XJAZA1bJljULgkVq9KNbs3BlMVmopLFbr5zll",
                 "transaction_type": "unresolved",
@@ -1527,7 +1527,7 @@
                     "version": "v2"
                 },
                 "personal_finance_category_icon_url": "https://plaid-category-icons.plaid.com/PFC_OTHER.png",
-                "running_balance": null,
+                "running_balance": 3,
                 "transaction_code": null,
                 "transaction_id": "kBNKNbMB18SXNRG73bJ6uoBzKrJZx7FL3xggZ",
                 "transaction_type": "unresolved",
