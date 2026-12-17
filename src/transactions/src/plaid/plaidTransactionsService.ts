@@ -2,10 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { PlaidClientApiWrapperService } from './plaidClientApiWrapperService';
 import { Database } from '../database/database';
 import { Logger } from '../infrastructure/logger';
-import { TransactionsUpdateStatus as PlaidTransactionsUpdateStatus } from 'plaid';
+import { TransactionsUpdateStatus as PlaidTransactionsUpdateStatus, Transaction as PlaidTransaction, AccountBase as PlaidAccount, RemovedTransaction } from 'plaid';
 import TransactionsUpdateStatus from '../transactionsUpdateStatus';
 import { PlaidTransactionsCategoryService } from './plaidTransactionsCategoryService';
 import FilterDto from '../dto/FilterDto';
+import { TransactionDto } from '../dto/AddTransactionsDto';
+import Account from '../database/Account';
+import Transaction from '../database/Transaction';
 
 @Injectable()
 export class PlaidTransactionsService {
@@ -39,19 +42,26 @@ export class PlaidTransactionsService {
 
             this.logger.info(`Starting sending data to database for itemId ${itemId} with request_id ${data.request_id}. Counts of accounts (${data.accounts.length}), added (${data.added.length}), removed (${data.removed.length}), modified (${data.modified.length}).`);
             const entityId = await this.database.addOrUpdateEntity(itemId, data.transactions_update_status, data.next_cursor, data.request_id, accessToken, clientId);
-            await this.database.addOrUpdateAccounts(entityId, data.accounts);
-            await this.database.bulkAddTransactions(data.added);
-            await this.database.bulkUpdateTransactions(data.modified);
-            await this.database.bulkRemoveTransactions(data.removed);
 
-            // Add Sense categories for each Plaid category
-            data.added.forEach(transaction => {
-                const category = transaction.personal_finance_category?.detailed
-                    ? this.category.getCategoryFromPlaidCategory(transaction.personal_finance_category?.detailed)
-                    : undefined;
-                if (category)
-                    this.database.addCategoryToTransaction(transaction.transaction_id, category.code);
-            });
+            const accounts = data.accounts.map((account): Account => ({
+                providerAccountId: account.account_id,
+                entityId: entityId,
+                name: account.name,
+                type: account.type,
+                subtype: account.subtype,
+                balance: account.balances.current,
+                balanceCurrencyCode: account.balances.iso_currency_code
+            }));
+            await this.database.addOrUpdateAccounts(entityId, accounts);
+
+            const accountIds = await this.database.getAccountIds(entityId);
+            const mapTransactions = this.getTransactionFromPlaidTransaction(accountIds);
+            await this.database.bulkAddTransactions(data.added.map(mapTransactions));
+            await this.database.bulkUpdateTransactions(data.modified.map(mapTransactions));
+            await this.database.bulkRemoveTransactions(data.removed.map((plaidTransaction: RemovedTransaction): Transaction => ({
+                providerAccountId: plaidTransaction.account_id,
+                providerTransactionId: plaidTransaction.transaction_id,
+            })));
 
             hasMore = data.has_more;
             cursor = data.next_cursor;
@@ -72,6 +82,28 @@ export class PlaidTransactionsService {
             }
         };
     }
+
+    private getTransactionFromPlaidTransaction = (accountIds: Map<string, number>) => (plaidTransaction: PlaidTransaction): Transaction => ({
+        accountId: accountIds.get(plaidTransaction.account_id),
+        providerAccountId: plaidTransaction.account_id,
+        providerTransactionId: plaidTransaction.transaction_id,
+        amount: plaidTransaction.amount,
+        currencyCode: plaidTransaction.iso_currency_code,
+        date: plaidTransaction.date,
+        address: plaidTransaction.location?.address,
+        city: plaidTransaction.location?.city,
+        region: plaidTransaction.location?.region,
+        postalCode: plaidTransaction.location?.postal_code,
+        countryCode: plaidTransaction.location?.country,
+        merchantName: plaidTransaction.merchant_name,
+        originalDescription: plaidTransaction.original_description,
+        paymentChannel: plaidTransaction.payment_channel,
+        type: plaidTransaction.transaction_code,
+        merchantEntityId: plaidTransaction.merchant_entity_id,
+        providerPrimaryCategory: plaidTransaction.personal_finance_category?.primary,
+        providerDetailedCategory: plaidTransaction.personal_finance_category?.detailed,
+        category: this.category.getCategoryFromPlaidCategory(plaidTransaction.personal_finance_category?.detailed)?.code
+    });
 
     private getTransactionsUpdateStatus = (plaidStatus: string) => {
         // This seems silly, but we want to return *our* status messages to the caller and not Plaid ones.
