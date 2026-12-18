@@ -3,6 +3,7 @@ import { useState } from 'react';
 import PlaidLink from "@/app/component/plaid-link";
 import Toast from "@/app/component/toast";
 import CheckSignIn from '@/app/component/check-sign-in';
+import LinkButton from '../component/linkbutton';
 
 export default function LinkAccount() {
     const [isToastOpen, setToastOpen] = useState(false);
@@ -73,6 +74,9 @@ export default function LinkAccount() {
                 </div>
                 <PlaidLink onSuccess={handlePlaidLinkSuccess} onNonSuccess={handlePlaidLinkNonSuccess} />
                 <Toast isOpen={isToastOpen} onRequestClose={() => setToastOpen(false)} message={toastMessage} />
+                <div className="mt-4">
+                    <LinkButton href="/transactions">Back to Transactions</LinkButton>
+                </div>
             </div>
         </CheckSignIn>
     );

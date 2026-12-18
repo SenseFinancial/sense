@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import CheckSignIn from "../component/check-sign-in";
 import axios from 'axios';
 import authClient from '@/app/auth/auth-client';
@@ -8,6 +8,7 @@ import { Category, getCategoryByCode, getCategoryList } from "../categories";
 import Button from "../component/button";
 import DateRangePickerInput from "../component/daterangepicker";
 import Dropdown from "../component/dropdown";
+import DropdownButton from "../component/dropdownbutton";
 
 type SortDirection = "asc" | "desc";
 
@@ -111,11 +112,6 @@ export default function Transactions() {
         setFilter(defaultFilter);
         setTempFilter(defaultFilter);
         setResetTriggerCount(resetTriggerCount + 1);
-    }
-
-    function updateArray(array: any[], item: any, shouldInclude: boolean) {
-        const filtered = array.filter((i: any) => i !== item);
-        return shouldInclude ? [...filtered, item] : filtered;
     }
 
     return (
@@ -228,6 +224,17 @@ export default function Transactions() {
                     <Button className="mr-2" onClick={filterTransactions}>Search</Button>
                     <Button onClick={resetFilter}>Reset</Button>
                 </div>
+            </div>
+            <div className="gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <DropdownButton
+                    text="Import Transactions"
+                    items={
+                        [
+                            { text: 'From Plaid', href: '/link-account', key: 'plaid' },
+                            { text: 'From CSV', href: '#', key: 'csv' }
+                        ]
+                    }
+                />
             </div>
             <div className="w-fit min-w-full rounded-lg border border-gray-200 shadow-sm">
                 <table className="min-w-full divide-y divide-gray-200 bg-white text-left text-sm">

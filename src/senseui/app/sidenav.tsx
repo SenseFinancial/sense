@@ -5,8 +5,7 @@ import authClient from './auth/auth-client';
 
 export default function SideNav() {
     const items = [
-        { title: "Transactions", url: "/transactions", icon: TableIcon, auth: true },
-        { title: "Link Accounts", url: "/link-account", isDefault: true, icon: ImportIcon, auth: true },
+        { title: "Transactions", url: "/transactions", isDefault: true, icon: TableIcon, auth: true },
         { title: "Privacy Policy", url: "/privacy-policy", icon: FileLinesIcon },
         { title: "Settings", url: "/settings", icon: SettingsIcon, auth: true },
     ]
@@ -57,14 +56,6 @@ function TableIcon() {
     return (
         <svg className="inline w-6 h-6 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" strokeWidth="2" d="M3 11h18M3 15h18M8 10.792V19m4-8.208V19m4-8.208V19M4 19h16a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z" />
-        </svg>
-    );
-}
-
-function ImportIcon() {
-    return (
-        <svg className="inline w-6 h-6 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-4m5-13v4a1 1 0 0 1-1 1H5m0 6h9m0 0-2-2m2 2-2 2" />
         </svg>
     );
 }
