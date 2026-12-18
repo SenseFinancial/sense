@@ -6,6 +6,7 @@ import CheckSignIn from "@/app/component/check-sign-in"
 import authClient from '@/app/auth/auth-client';
 import axios from 'axios';
 import Toast from '@/app/component/toast';
+import PageHeader from '@/app/component/page-header';
 
 export default function UsersPage() {
     const [totpUri, setTotpUri] = useState<string | null>(null);
@@ -74,6 +75,7 @@ export default function UsersPage() {
 
     return (
         <CheckSignIn>
+            <PageHeader title="User Settings" subtitle="Change settings for you and your business." />
             <ul className="p-4">
                 <li className="mb-2">
                     <div className="font-bold">Name:</div>

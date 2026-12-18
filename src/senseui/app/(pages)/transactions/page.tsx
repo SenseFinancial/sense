@@ -9,6 +9,7 @@ import Button from "@/app/component/button";
 import DateRangePickerInput from "@/app/component/daterangepicker";
 import Dropdown from "@/app/component/dropdown";
 import DropdownButton from "@/app/component/dropdownbutton";
+import PageHeader from "@/app/component/page-header";
 
 type SortDirection = "asc" | "desc";
 
@@ -116,12 +117,7 @@ export default function Transactions() {
 
     return (
         <CheckSignIn>
-            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 className="text-lg font-semibold text-gray-900">Transactions</h2>
-                    <p className="text-sm text-gray-500">Manage and view transactions used for analytics</p>
-                </div>
-            </div>
+            <PageHeader title="Transactions" subtitle="Manage and view transactions used for analytics." />
             <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:items-end sm:justify-between sm:w-6xl">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center flex-wrap">
                     <div className="relative">
@@ -231,7 +227,7 @@ export default function Transactions() {
                     items={
                         [
                             { text: 'From Plaid', href: '/link-account', key: 'plaid' },
-                            { text: 'From CSV', href: '#', key: 'csv' }
+                            { text: 'From CSV', href: '/import-transactions', key: 'csv' }
                         ]
                     }
                 />
