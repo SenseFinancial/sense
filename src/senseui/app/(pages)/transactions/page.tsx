@@ -1,14 +1,14 @@
 "use client"
 import { useEffect, useState } from "react";
-import CheckSignIn from "../component/check-sign-in";
+import CheckSignIn from "@/app/component/check-sign-in";
 import axios from 'axios';
 import authClient from '@/app/auth/auth-client';
-import Toast from "../component/toast";
-import { Category, getCategoryByCode, getCategoryList } from "../categories";
-import Button from "../component/button";
-import DateRangePickerInput from "../component/daterangepicker";
-import Dropdown from "../component/dropdown";
-import DropdownButton from "../component/dropdownbutton";
+import Toast from "@/app/component/toast";
+import { Category, getCategoryByCode, getCategoryList } from "@/app/categories";
+import Button from "@/app/component/button";
+import DateRangePickerInput from "@/app/component/daterangepicker";
+import Dropdown from "@/app/component/dropdown";
+import DropdownButton from "@/app/component/dropdownbutton";
 
 type SortDirection = "asc" | "desc";
 
@@ -205,7 +205,7 @@ export default function Transactions() {
                             }
                         />
                     </div>
-                    <div className="">
+                    <div>
                         <div className="flex items-center rounded-md border mt-4 h-10 border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
                             <input
                                 id="bordered-checkbox-1"

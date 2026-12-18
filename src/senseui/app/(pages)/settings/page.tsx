@@ -5,7 +5,7 @@ import Button from "@/app/component/button";
 import CheckSignIn from "@/app/component/check-sign-in"
 import authClient from '@/app/auth/auth-client';
 import axios from 'axios';
-import Toast from '../component/toast';
+import Toast from '@/app/component/toast';
 
 export default function UsersPage() {
     const [totpUri, setTotpUri] = useState<string | null>(null);
