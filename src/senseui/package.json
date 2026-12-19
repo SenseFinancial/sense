@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "apexcharts": "^3.46.0",
     "axios": "^1.21.0",
     "better-auth": "^1.7.19",
     "flowbite": "^5.0.0",
