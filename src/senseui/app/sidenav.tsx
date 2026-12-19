@@ -3,31 +3,68 @@ import Link from "next/link";
 import { usePathname } from "next/navigation"
 import authClient from './auth/auth-client';
 
+interface NavigationItem {
+    title: string;
+    url: string;
+    isDefault?: boolean;
+    icon?: any;
+    auth?: boolean;
+    subitems?: NavigationItem[];
+}
+
 export default function SideNav() {
-    const items = [
-        { title: "Transactions", url: "/transactions", isDefault: true, icon: TableIcon, auth: true },
+    const items: NavigationItem[] = [
+        {
+            title: "Transactions",
+            url: "/transactions",
+            isDefault: true,
+            icon: TableIcon,
+            auth: true,
+            subitems: [
+                { title: 'Import from Plaid', url: '/link-account', auth: true },
+                { title: 'Import from CSV', url: '/import-transactions', auth: true }
+            ]
+        },
         { title: "Privacy Policy", url: "/privacy-policy", icon: FileLinesIcon },
         { title: "Settings", url: "/settings", icon: SettingsIcon, auth: true },
     ]
     const pathname = usePathname();
-    const hasMatch = items.some((item) => pathname.startsWith(item.url));
+    const hasMatch = items.some((item) => pathname.startsWith(item.url) || (item.subitems && item.subitems.some(subitem => pathname.startsWith(subitem.url))));
     const { data: session } = authClient.useSession();
+
+    function isActive(item: NavigationItem) {
+        return hasMatch
+            ? pathname.startsWith(item.url)
+            : Boolean(item.isDefault);
+    }
+
+    function isIn(item: NavigationItem) {
+        return pathname.startsWith(item.url) || item.subitems?.some(subitem => pathname.startsWith(subitem.url));
+    }
 
     return (
         <aside id="top-bar-sidebar" className="fixed top-30 bottom-0 left-0 z-40 w-64 shrink-0 transition-transform -translate-x-full sm:static sm:h-full sm:translate-x-0" aria-label="Sidebar">
             <div className="h-full px-3 py-4 overflow-y-auto bg-neutral-primary-soft border-e border-default">
                 <ul className="mb-4 space-y-2 font-semibold">
                     {items.map((item) => {
-                        const isActive = hasMatch
-                            ? pathname.startsWith(item.url)
-                            : Boolean(item.isDefault);
                         return (item.auth && session) || !item.auth
-                            ? (<li key={item.title} className={isActive ? "text-blue-600" : "text-black hover:text-blue-900"}>
-                                {item.icon && <item.icon />}
-                                <Link href={item.url}>
-                                    <span>{item.title}</span>
-                                </Link>
-                            </li>)
+                            ? (
+                                <div key={item.title}>
+                                    <li className={isActive(item) ? "text-blue-600" : "text-black hover:text-blue-900"}>
+                                        {item.icon && <item.icon />}
+                                        <Link href={item.url}>
+                                            <span>{item.title}</span>
+                                        </Link>
+                                    </li>
+                                    {isIn(item) && item.subitems && item.subitems.map(subitem => (
+                                        <li key={subitem.title} className={`text-xs ml-10 pt-2 ${isActive(subitem) ? "text-blue-600" : "text-black hover:text-blue-900"}`}>
+                                            <Link href={subitem.url}>
+                                                <span>{subitem.title}</span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </div>
+                            )
                             : null
                     })}
                     {session && (

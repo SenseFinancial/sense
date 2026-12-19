@@ -8,4 +8,5 @@ export class TransactionDto {
     description: string | null | undefined;
     amount: number;
     balance: number | null | undefined;
+    currencyCode: string;
 }

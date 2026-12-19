@@ -46,7 +46,8 @@ export class TransactionsService {
             amount: transaction.amount,
             date: transaction.date,
             originalDescription: transaction.description,
-            balance: transaction.balance
+            balance: transaction.balance,
+            currencyCode: transaction.currencyCode || 'CAD'
         }));
         await this.database.bulkAddTransactions(insertTransactions);
     };

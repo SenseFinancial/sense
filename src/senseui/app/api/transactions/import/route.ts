@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
 import Papa, { ParseResult } from 'papaparse';
+import { generateTransactionsJwt } from "@/app/auth/jwt";
 
 const MAX_SIZE_BYTES = 30 * 1024 * 1024; // 30MB
 
 interface ParsedTransaction {
     date: string;
     description: string;
-    withdrawal: string;
-    deposit: string;
-    balance: string;
+    withdrawal: number;
+    deposit: number;
+    balance: number;
 }
 
 export async function POST(request: NextRequest) {
@@ -62,12 +63,39 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: `Missing required columns: ${missingHeaders.join(', ')}` }, { status: 400 });
         }
 
-        return NextResponse.json({
-            message: "File uploaded successfully",
-            fileName: file.name,
-            size: file.size,
-            type: file.type,
-        });
+        function getAmount(withdrawal: number, deposit: number): number {
+            if (withdrawal) {
+                if (withdrawal < 0) return withdrawal;
+                else return withdrawal * -1;
+            }
+
+            if (deposit) {
+                return deposit;
+            }
+
+            return 0;
+        }
+
+        const transactions = data.map(row => ({
+            date: row.date,
+            description: row.description,
+            balance: row.balance,
+            amount: getAmount(row.withdrawal, row.deposit)
+
+        }));
+
+        const clientId = request.nextUrl.searchParams.get('clientId');
+        const jwt = await generateTransactionsJwt();
+        await axios.post(
+            `${process.env.TRANSACTIONS_ADDRESS}/addTransactions`, { clientId, transactions },
+            {
+                headers: {
+                    Authorization: `Bearer ${jwt}`
+                }
+            }
+        );
+
+        return NextResponse.json({ count: data.length });
     } catch (error) {
         if (axios.isAxiosError(error)) {
             if (error.response)

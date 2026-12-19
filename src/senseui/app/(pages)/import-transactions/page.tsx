@@ -1,7 +1,6 @@
 "use client";
 import authClient from "@/app/auth/auth-client";
 import Button from "@/app/component/button";
-import LinkButton from "@/app/component/linkbutton";
 import PageHeader from "@/app/component/page-header";
 import Toast from "@/app/component/toast";
 import axios from "axios";
@@ -19,6 +18,8 @@ export default function ImportTransactions() {
     const MAX_SIZE_BYTES = 30 * 1024 * 1024; // 30MB
 
     const handleFileSelect = (selectedFile?: File) => {
+        setIsToastOpen(false);
+
         if (!selectedFile) return;
 
         const isCsv =
@@ -26,12 +27,14 @@ export default function ImportTransactions() {
             selectedFile.type === "text/csv";
 
         if (!isCsv) {
+            setIsToastOpen(true);
             setToastMessage("Invalid file type. Please upload a .csv file.");
             if (fileInputRef.current) fileInputRef.current.value = "";
             return;
         }
 
         if (selectedFile.size > MAX_SIZE_BYTES) {
+            setIsToastOpen(true);
             setToastMessage("File exceeds the 30MB limit.");
             return;
         }
@@ -40,6 +43,7 @@ export default function ImportTransactions() {
     };
 
     const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+        setIsToastOpen(false);
         e.preventDefault();
         setIsDragging(false);
         const droppedFile = e.dataTransfer.files?.[0];
@@ -50,16 +54,20 @@ export default function ImportTransactions() {
         e.preventDefault();
         if (!file) return;
 
+        setIsToastOpen(false);
         setIsUploading(true);
         try {
             const formData = new FormData();
             formData.append("file", file);
 
-            await axios.post(`${process.env.TRANSACTIONS_ADDRESS}/api/transactions/import?clientId=${session?.user.id}`, formData);
+            const response = await axios.post(`/api/transactions/import?clientId=${session?.user.id}`, formData);
 
+            setIsToastOpen(true);
+            setToastMessage(`File uploaded successfully. Imported ${response.data.count} transactions.`);
             setFile(null);
             if (fileInputRef.current) fileInputRef.current.value = "";
         } catch (error: any) {
+            setIsToastOpen(true);
             setToastMessage(`Error uploading file: ${error.message}.`);
         } finally {
             setIsUploading(false);
@@ -70,7 +78,7 @@ export default function ImportTransactions() {
         <div>
             <PageHeader title="Import Transactions" subtitle="Import a CSV file of bank transactions so we can analyse them." />
             <form onSubmit={handleSubmit} >
-                <div className="flex flex-col w-md mt-4 ml-10 gap-4">
+                <div className="flex flex-col w-md mt-4 gap-4">
                     <div
                         onDragOver={(e) => {
                             e.preventDefault();
@@ -146,13 +154,10 @@ export default function ImportTransactions() {
                     />
 
                 </div>
-                <Button type="submit" disabled={!file || isUploading} className="mt-4 ml-10">
+                <Button type="submit" disabled={!file || isUploading} className="mt-4">
                     {isUploading ? "Uploading..." : "Submit File"}
                 </Button>
             </form>
-            <div className="mt-8">
-                <LinkButton href="/transactions">Back to Transactions</LinkButton>
-            </div>
             <Toast isOpen={isToastOpen} onRequestClose={() => setIsToastOpen(false)} message={toastMessage} />
         </div>
     );

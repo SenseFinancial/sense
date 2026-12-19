@@ -3,7 +3,6 @@ import { useState } from 'react';
 import PlaidLink from "@/app/component/plaid-link";
 import Toast from "@/app/component/toast";
 import CheckSignIn from '@/app/component/check-sign-in';
-import LinkButton from '@/app/component/linkbutton';
 import PageHeader from '@/app/component/page-header';
 
 export default function LinkAccount() {
@@ -24,7 +23,7 @@ export default function LinkAccount() {
         <CheckSignIn>
             <div>
                 <PageHeader title="Import Transactions" subtitle="Import from Plaid, a third-party financial data provider." />
-                <div className="container ml-10 p-4 w-2xl">
+                <div className="container p-4 w-2xl">
                     <div className="flex flex-col md:flex-row gap-4 mb-4">
                         <div className="p-4 rounded shadow bg-blue-100 flex-2">
                             <div className="text-3xl font-bold mb-2">
@@ -77,9 +76,6 @@ export default function LinkAccount() {
                     </div>
                     <PlaidLink onSuccess={handlePlaidLinkSuccess} onNonSuccess={handlePlaidLinkNonSuccess} />
                     <Toast isOpen={isToastOpen} onRequestClose={() => setToastOpen(false)} message={toastMessage} />
-                </div>
-                <div className="mt-8">
-                    <LinkButton href="/transactions">Back to Transactions</LinkButton>
                 </div>
             </div>
         </CheckSignIn>
