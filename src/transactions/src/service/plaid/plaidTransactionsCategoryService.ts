@@ -1,7 +1,7 @@
 
 import { Injectable } from '@nestjs/common';
-import { Logger } from '../infrastructure/logger';
-import { CATEGORIES } from "../categories";
+import { Logger } from '../../infrastructure/logger';
+import { CATEGORIES } from "../../categories";
 
 @Injectable()
 export class PlaidTransactionsCategoryService {
@@ -25,12 +25,16 @@ export class PlaidTransactionsCategoryService {
     }
 
     getCategoryFromPlaidCategory = (
-        plaidCategory: string
+        plaidCategory: string | undefined
     ): Category | undefined => {
+        if (!plaidCategory)
+            return undefined;
+
         const category = this.PLAID_CATEGORY_MAP.get(plaidCategory);
 
         if (!category) {
             this.logger.info(`Plaid category ${plaidCategory} does't map into a Sense category in plaidTransactionsCategoryService.`);
+            return undefined;
         }
 
         return category;

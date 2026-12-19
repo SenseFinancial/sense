@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Configuration as PlaidConfiguration, PlaidEnvironments, PlaidApi } from 'plaid';
 import { SandboxPublicTokenCreateRequest, ItemPublicTokenExchangeRequest, Products, TransactionsSyncRequest } from 'plaid';
-import { Configuration } from "../infrastructure/configuration";
+import { Configuration } from "../../infrastructure/configuration";
 
 @Injectable()
 export class PlaidClientApiWrapperService {

@@ -7,12 +7,14 @@ import { Pool } from 'pg';
 import { runner } from 'node-pg-migrate';
 import * as crypto from 'crypto';
 import { AppModule } from '../src/app.module';
-import { PlaidClientApiWrapperService } from '../src/plaid/plaidClientApiWrapperService';
+import { PlaidClientApiWrapperService } from '../src/service/plaid/plaidClientApiWrapperService';
 import { Configuration } from '../src/infrastructure/configuration';
 import { PoolFactory } from '../src/database/poolFactory';
 import { Authentication } from '../src/infrastructure/authentication';
 import TransactionsUpdateStatus from '../src/transactionsUpdateStatus';
 import { Encryption } from '../src/infrastructure/encryption';
+import { AddTransactionsDto, TransactionDto } from '../src/dto/AddTransactionsDto';
+import { Transaction as PlaidTransaction } from 'plaid';
 
 const data_add_entity_accounts_transactions = require('./data/add_entity_accounts_transactions.json');
 const data_update_entity_accounts_transactions_first = require('./data/update_entity_accounts_transactions_first.json');
@@ -66,7 +68,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     await pool.query(`TRUNCATE TABLE entity RESTART IDENTITY CASCADE;`);
   });
 
-  it('add entity, add accounts, add transactions', async () => {
+  it('add entity, add accounts, add transactions using transactionsSync', async () => {
     testingPlaidClientApiWrapperService.transactionsSync = () => Promise.resolve(data_add_entity_accounts_transactions);
 
     await request(app.getHttpServer())
@@ -134,6 +136,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneTransaction.providerPrimaryCategory).toEqual('TRANSPORTATION');
     expect(oneTransaction.providerDetailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
     expect(oneTransaction.category).toEqual('TRANSPORTATION');
+    expect(oneTransaction.balance).toEqual('1');
 
     const getTransactionsResult = await request(app.getHttpServer())
       .get('/getTransactions?clientId=asdf&pageSize=1000&currentPage=1')
@@ -159,6 +162,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneGetTransactionsTransaction.type).toEqual('code');
     expect(oneGetTransactionsTransaction.merchantEntityId).toEqual('eyg8o776k0QmNgVpAmaQj4WgzW9Qzo6O51gdd');
     expect(oneGetTransactionsTransaction.category).toEqual('TRANSPORTATION');
+    expect(oneGetTransactionsTransaction.runningBalance).toEqual('1');
     expect(oneGetTransactionsTransaction.accountName).toEqual('Plaid Checking');
     expect(oneGetTransactionsTransaction.accountType).toEqual('depository');
     expect(oneGetTransactionsTransaction.accountSubtype).toEqual('checking');
@@ -174,7 +178,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneGetFilteredTransactionsTransaction.originalDescription).toEqual('Uber 063015 SF**POOL**');
   });
 
-  it('updates entity, updates accounts, updates transactions', async () => {
+  it('updates entity, updates accounts, updates transactions using transactionsSync', async () => {
     testingPlaidClientApiWrapperService.transactionsSync = (accessToken, cursor) => {
       if (cursor === null)
         return Promise.resolve(data_update_entity_accounts_transactions_first);
@@ -230,9 +234,10 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(transactionsResp.rows[0].merchantEntityId).toEqual('merchant ID!');
     expect(transactionsResp.rows[0].providerPrimaryCategory).toEqual('TRANSPORTATION1');
     expect(transactionsResp.rows[0].providerDetailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES1');
+    expect(transactionsResp.rows[0].balance).toEqual('5');
   });
 
-  it('removes transactions', async () => {
+  it('removes transactions using transactionsSync', async () => {
     testingPlaidClientApiWrapperService.transactionsSync = () => Promise.resolve(data_remove_entity_accounts_transactions);
 
     await request(app.getHttpServer())
@@ -287,6 +292,50 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     const accessTokenPieces = entityResp.rows[0].accessToken.split(':');
     const accessToken = decrypt(accessTokenPieces[0], accessTokenPieces[1], accessTokenPieces[2]);
     expect(accessToken).toEqual('accessTokeny');
+  });
+
+  it('add entity, add accounts, add transactions using addTransactions', async () => {
+    const dto: AddTransactionsDto = {
+      clientId: 'asdf',
+      transactions: data_add_entity_accounts_transactions.data.added.map((transaction: PlaidTransaction): TransactionDto => ({
+        date: transaction.date,
+        amount: transaction.amount,
+        balance: transaction.running_balance,
+        description: transaction.original_description
+      }))
+    };
+
+    await request(app.getHttpServer())
+      .post('/addTransactions')
+      .send(dto)
+      .expect(201);
+
+    const entityResp = await pool.query(`SELECT * FROM entity where "providerEntityId" is null`);
+    expect(entityResp.rowCount).toEqual(1);
+    expect(entityResp.rows[0].providerEntityId).toEqual(null);
+    expect(entityResp.rows[0].transactionsUpdateStatus).toEqual('NoUpdateRequested');
+    expect(entityResp.rows[0].nextCursor).toEqual(null);
+    expect(entityResp.rows[0].lastRequestId).toEqual(null);
+    expect(entityResp.rows[0].clientId).toEqual('asdf');
+
+    const accountResp = await pool.query(`SELECT * FROM account WHERE "entityId" = $1`, [entityResp.rows[0].id]);
+    expect(accountResp.rowCount).toEqual(1);
+
+    const oneAccount = accountResp.rows.find((row: any) => row.providerAccountId === "Imported");
+    expect(oneAccount.name).toEqual('Imported');
+    expect(oneAccount.type).toEqual('Imported');
+    expect(oneAccount.subtype).toEqual(null);
+
+    const transactionsResp = await pool.query(`SELECT * FROM transaction`);
+    expect(transactionsResp.rowCount).toEqual(48);
+
+    const oneTransaction = transactionsResp.rows.find(row => row.originalDescription === "Starbucks addTransactions test");
+    expect(oneTransaction.accountId).toEqual(oneAccount.id);
+    expect(oneTransaction.providerAccountId).toEqual('Imported');
+    expect(oneTransaction.amount).toEqual("4.33"); // node-postgres intentionally makes this a string to prevent precision loss
+    expect(oneTransaction.date).toEqual('2026-10-08');
+    expect(oneTransaction.balance).toEqual('4');
+    expect(oneTransaction.originalDescription).toEqual('Starbucks addTransactions test');
   });
 
   let testingConfiguration = {

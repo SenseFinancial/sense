@@ -1,7 +1,7 @@
-import LinkAccount from "@/app/link-account/page";
+import Transactions from "@/app/(pages)/transactions/page";
 
 export default function Home() {
   return (
-    <LinkAccount />
+    <Transactions />
   );
 }

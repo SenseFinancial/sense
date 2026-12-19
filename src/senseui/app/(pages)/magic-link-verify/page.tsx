@@ -2,7 +2,7 @@
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import authClient from "@/app/auth/auth-client";
-import Button from '../component/button';
+import Button from '@/app/component/button';
 
 export default function MagicLinkVerify() {
     return (

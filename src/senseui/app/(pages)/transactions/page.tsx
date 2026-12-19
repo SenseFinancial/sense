@@ -1,13 +1,15 @@
 "use client"
-import { useEffect, useState, useRef } from "react";
-import CheckSignIn from "../component/check-sign-in";
+import { useEffect, useState } from "react";
+import CheckSignIn from "@/app/component/check-sign-in";
 import axios from 'axios';
 import authClient from '@/app/auth/auth-client';
-import Toast from "../component/toast";
-import { Category, getCategoryByCode, getCategoryList } from "../categories";
-import Button from "../component/button";
-import DateRangePickerInput from "../component/daterangepicker";
-import Dropdown from "../component/dropdown";
+import Toast from "@/app/component/toast";
+import { Category, getCategoryByCode, getCategoryList } from "@/app/categories";
+import Button from "@/app/component/button";
+import DateRangePickerInput from "@/app/component/daterangepicker";
+import Dropdown from "@/app/component/dropdown";
+import DropdownButton from "@/app/component/dropdownbutton";
+import PageHeader from "@/app/component/page-header";
 
 type SortDirection = "asc" | "desc";
 
@@ -113,19 +115,38 @@ export default function Transactions() {
         setResetTriggerCount(resetTriggerCount + 1);
     }
 
-    function updateArray(array: any[], item: any, shouldInclude: boolean) {
-        const filtered = array.filter((i: any) => i !== item);
-        return shouldInclude ? [...filtered, item] : filtered;
-    }
+    const getPaginationRange = (currentPage: number, pageCount: number): (number | "...")[] => {
+        if (pageCount <= 7) {
+            return Array.from({ length: pageCount }, (_, i) => i + 1);
+        }
+
+        const pages: (number | "...")[] = [1];
+        const start = Math.max(2, currentPage - 1);
+        const end = Math.min(pageCount - 1, currentPage + 1);
+
+        if (start > 2) {
+            pages.push("...");
+        }
+
+        for (let i = start; i <= end; i++) {
+            pages.push(i);
+        }
+
+        if (end < pageCount - 1) {
+            pages.push("...");
+        }
+
+        pages.push(pageCount);
+
+        return pages;
+    };
+
+    const startItem = totalTransactions === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    const endItem = totalTransactions === 0 ? 0 : startItem + transactions.length - 1;
 
     return (
         <CheckSignIn>
-            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 className="text-lg font-semibold text-gray-900">Transactions</h2>
-                    <p className="text-sm text-gray-500">Manage and view transactions used for analytics</p>
-                </div>
-            </div>
+            <PageHeader title="Transactions" subtitle="Manage and view transactions used for analytics." />
             <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:items-end sm:justify-between sm:w-6xl">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center flex-wrap">
                     <div className="relative">
@@ -209,7 +230,7 @@ export default function Transactions() {
                             }
                         />
                     </div>
-                    <div className="">
+                    <div>
                         <div className="flex items-center rounded-md border mt-4 h-10 border-gray-300 bg-gray-50 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500">
                             <input
                                 id="bordered-checkbox-1"
@@ -228,6 +249,17 @@ export default function Transactions() {
                     <Button className="mr-2" onClick={filterTransactions}>Search</Button>
                     <Button onClick={resetFilter}>Reset</Button>
                 </div>
+            </div>
+            <div className="gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <DropdownButton
+                    text="Import Transactions"
+                    items={
+                        [
+                            { text: 'From Plaid', href: '/link-account', key: 'plaid' },
+                            { text: 'From CSV', href: '/import-transactions', key: 'csv' }
+                        ]
+                    }
+                />
             </div>
             <div className="w-fit min-w-full rounded-lg border border-gray-200 shadow-sm">
                 <table className="min-w-full divide-y divide-gray-200 bg-white text-left text-sm">
@@ -286,7 +318,9 @@ export default function Transactions() {
                 </table>
                 <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 bg-white px-6 py-3 sm:flex-row">
                     <p className="text-sm text-gray-600">
-                        Showing <span className="font-medium text-gray-900">1</span> to <span className="font-medium text-gray-900">{transactions.length}</span> of <span className="font-medium text-gray-900">{totalTransactions}</span> results
+                        Showing <span className="font-medium text-gray-900">{startItem}</span>{" "}
+                        to <span className="font-medium text-gray-900">{endItem}</span>{" "}
+                        of <span className="font-medium text-gray-900">{totalTransactions}</span> results
                     </p>
 
                     <nav aria-label="Table pagination" className="inline-flex -space-x-px rounded-md shadow-xs">
@@ -299,30 +333,38 @@ export default function Transactions() {
                             Previous
                         </button>
 
-                        {Array.from({ length: pageCount }, (_, index) => currentPage === index + 1
-                            ?
-                            (
+                        {getPaginationRange(currentPage, pageCount).map((page, index) => {
+                            if (page === "...") {
+                                return (
+                                    <span
+                                        key={`ellipsis-${index}`}
+                                        className="border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-500 select-none"
+                                    >
+                                        ...
+                                    </span>
+                                );
+                            }
+
+                            return currentPage === page ? (
                                 <button
-                                    key={index + 1}
+                                    key={page}
                                     type="button"
                                     aria-current="page"
                                     className="z-10 border border-indigo-600 bg-indigo-50 px-3.5 py-1.5 text-sm font-semibold text-indigo-600"
                                 >
-                                    {index + 1}
+                                    {page}
                                 </button>
-                            )
-                            :
-                            (
+                            ) : (
                                 <button
-                                    key={index + 1}
+                                    key={page}
                                     type="button"
-                                    className="cursor-pointer border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 "
-                                    onClick={() => changeCurrentPage(index + 1)}
+                                    className="cursor-pointer border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                                    onClick={() => changeCurrentPage(page)}
                                 >
-                                    {index + 1}
+                                    {page}
                                 </button>
-                            )
-                        )}
+                            );
+                        })}
 
                         <button
                             type="button"

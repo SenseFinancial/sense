@@ -1,10 +1,11 @@
 import { Pool } from 'pg';
 import { Injectable, OnApplicationShutdown } from '@nestjs/common';
-import { Transaction as PlaidTransaction, AccountBase as PlaidAccount, RemovedTransaction } from 'plaid';
 import { Logger } from '../infrastructure/logger';
 import { PoolFactory } from './poolFactory';
 import { Encryption } from '../infrastructure/encryption';
 import FilterDto from '../dto/FilterDto';
+import Account from './Account';
+import Transaction from './Transaction';
 
 @Injectable()
 export class Database implements OnApplicationShutdown {
@@ -33,9 +34,12 @@ export class Database implements OnApplicationShutdown {
         )
     }
 
-    addOrUpdateEntity = async (providerEntityId: string, transactionsUpdateStatus: string, nextCursor: string | null, lastRequestId: string | null, accessToken: string, clientId: string) => {
-        const { encrypted, iv, tag } = this.encryption.encrypt(accessToken);
-        const encryptedAccessToken = `${encrypted}:${iv}:${tag}`;
+    addOrUpdateEntity = async (providerEntityId: string | null, transactionsUpdateStatus: string, nextCursor: string | null, lastRequestId: string | null, accessToken: string | null, clientId: string) => {
+        let encryptedAccessToken = null;
+        if (accessToken) {
+            const { encrypted, iv, tag } = this.encryption.encrypt(accessToken);
+            encryptedAccessToken = `${encrypted}:${iv}:${tag}`;
+        }
 
         const res = await this.pool.query(`SELECT EXISTS(
                 SELECT 1 
@@ -64,13 +68,13 @@ export class Database implements OnApplicationShutdown {
         }
     };
 
-    addOrUpdateAccounts = async (entityId: number, accounts: PlaidAccount[]) => {
+    addOrUpdateAccounts = async (entityId: number, accounts: Account[]) => {
         await Promise.all(accounts.map(async (account) => {
             const res = await this.pool.query(`SELECT EXISTS(
                  SELECT 1 
                  FROM account 
-                 WHERE "providerAccountId" = $1
-             );`, [account.account_id]);
+                 WHERE "providerAccountId" = $1 AND "entityId" = $2
+             );`, [account.providerAccountId, entityId]);
 
             if (res.rows[0].exists) {
                 await this.pool.query(
@@ -83,37 +87,25 @@ export class Database implements OnApplicationShutdown {
                         "balance" = $6,
                         "balanceCurrencyCode" = $7
                     WHERE "providerAccountId" = $1`,
-                    [account.account_id, entityId, account.name, account.type, account.subtype, account.balances?.current, account.balances?.iso_currency_code]
+                    [account.providerAccountId, entityId, account.name, account.type, account.subtype, account.balance, account.balanceCurrencyCode]
                 );
             } else {
                 await this.pool.query(
                     `INSERT INTO account("providerAccountId", "entityId", "name", "type", "subtype", "balance", "balanceCurrencyCode")
                     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-                    [account.account_id, entityId, account.name, account.type, account.subtype, account.balances?.current, account.balances?.iso_currency_code]
+                    [account.providerAccountId, entityId, account.name, account.type, account.subtype, account.balance, account.balanceCurrencyCode]
                 );
             }
         }));
     };
 
-    bulkAddTransactions = async (transactions: PlaidTransaction[]) => {
+    getAccountIds = async (entityId: string) => {
+        const result = await this.pool.query(`SELECT "providerAccountId", id FROM Account WHERE "entityId" = $1`, [entityId]);
+        return new Map<string, number>(result.rows.map((row) => [row.providerAccountId, row.id]));
+    };
+
+    bulkAddTransactions = async (transactions: Transaction[]) => {
         if (transactions.length === 0) return;
-
-        let accountMapSql = 'SELECT id, "providerAccountId" FROM Account WHERE ';
-        let count = 1;
-        const providerAccountIds: string[] = [];
-        let prefix = '';
-        transactions.forEach(transaction => {
-            accountMapSql += `${prefix} "providerAccountId" = \$${count} `
-            count++;
-            providerAccountIds.push(transaction.account_id);
-            prefix = ' OR ';
-        });
-
-        const accountMapResult = await this.pool.query(accountMapSql, providerAccountIds);
-        const accountMap: Record<string, number> = {};
-        accountMapResult.rows.forEach(row => {
-            accountMap[row.providerAccountId] = row.id;
-        });
 
         let insertSql = `INSERT INTO transaction (
             "accountId",
@@ -133,37 +125,41 @@ export class Database implements OnApplicationShutdown {
             "type",
             "merchantEntityId",
             "providerPrimaryCategory",
-            "providerDetailedCategory"
+            "providerDetailedCategory",
+            "category",
+            "balance"
         ) VALUES `;
 
         await Promise.all(transactions.map(async transaction => {
             await this.pool.query(
-                insertSql + "($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
+                insertSql + "($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)",
                 [
-                    accountMap[transaction.account_id],
-                    transaction.account_id,
-                    transaction.transaction_id,
+                    transaction.accountId,
+                    transaction.providerAccountId,
+                    transaction.providerTransactionId,
                     transaction.amount,
-                    transaction.iso_currency_code,
+                    transaction.currencyCode,
                     transaction.date,
-                    transaction.location?.address,
-                    transaction.location?.city,
-                    transaction.location?.region,
-                    transaction.location?.postal_code,
-                    transaction.location?.country,
-                    transaction.merchant_name,
-                    transaction.original_description,
-                    transaction.payment_channel,
-                    transaction.transaction_code,
-                    transaction.merchant_entity_id,
-                    transaction.personal_finance_category?.primary,
-                    transaction.personal_finance_category?.detailed
+                    transaction.address,
+                    transaction.city,
+                    transaction.region,
+                    transaction.postalCode,
+                    transaction.countryCode,
+                    transaction.merchantName,
+                    transaction.originalDescription,
+                    transaction.paymentChannel,
+                    transaction.type,
+                    transaction.merchantEntityId,
+                    transaction.providerPrimaryCategory,
+                    transaction.providerDetailedCategory,
+                    transaction.category,
+                    transaction.balance
                 ]
             );
         }));
     };
 
-    bulkUpdateTransactions = async (transactions: PlaidTransaction[]) => {
+    bulkUpdateTransactions = async (transactions: Transaction[]) => {
         await Promise.all(transactions.map(async transaction => {
             this.pool.query(`UPDATE transaction SET
                     "amount" = $2,
@@ -180,34 +176,38 @@ export class Database implements OnApplicationShutdown {
                     "type" = $13,
                     "merchantEntityId" = $14,
                     "providerPrimaryCategory" = $15,
-                    "providerDetailedCategory" = $16
+                    "providerDetailedCategory" = $16,
+                    "category" = $17,
+                    "balance" = $18
                 WHERE "providerTransactionId" = $1`,
                 [
-                    transaction.transaction_id,
+                    transaction.providerTransactionId,
                     transaction.amount,
-                    transaction.iso_currency_code,
+                    transaction.currencyCode,
                     transaction.date,
-                    transaction.location?.address,
-                    transaction.location?.city,
-                    transaction.location?.region,
-                    transaction.location?.postal_code,
-                    transaction.location?.country,
-                    transaction.merchant_name,
-                    transaction.original_description,
-                    transaction.payment_channel,
-                    transaction.transaction_code,
-                    transaction.merchant_entity_id,
-                    transaction.personal_finance_category?.primary,
-                    transaction.personal_finance_category?.detailed
+                    transaction.address,
+                    transaction.city,
+                    transaction.region,
+                    transaction.postalCode,
+                    transaction.countryCode,
+                    transaction.merchantName,
+                    transaction.originalDescription,
+                    transaction.paymentChannel,
+                    transaction.type,
+                    transaction.merchantEntityId,
+                    transaction.providerPrimaryCategory,
+                    transaction.providerDetailedCategory,
+                    transaction.category,
+                    transaction.balance
                 ]);
         }));
     };
 
-    bulkRemoveTransactions = async (transactions: RemovedTransaction[]) => {
+    bulkRemoveTransactions = async (transactions: Transaction[]) => {
         await Promise.all(transactions.map(transaction => {
             this.pool.query(
                 'DELETE FROM transaction WHERE "providerTransactionId" = $1 AND "providerAccountId" = $2',
-                [transaction.transaction_id, transaction.account_id]);
+                [transaction.providerTransactionId, transaction.providerAccountId]);
         }));
     };
 
@@ -284,7 +284,7 @@ export class Database implements OnApplicationShutdown {
 	            "accountId", public.transaction."providerAccountId", "providerTransactionId", amount, 
 	            "currencyCode", date, address, city, region, "postalCode", "countryCode", "merchantName", 
 	            "originalDescription", "paymentChannel", public.transaction.type, "merchantEntityId", 
-	            category,
+	            category, public.transaction.balance as "runningBalance",
 	            name as "accountName", public.account.type as "accountType", public.account.subtype as "accountSubtype"
             FROM public.transaction
             INNER JOIN public.account on public.transaction."accountId" = public.account.id
@@ -303,12 +303,5 @@ export class Database implements OnApplicationShutdown {
         const result = await this.pool.query(transactionsQuery, values);
         const count = await this.pool.query(countQuery, values);
         return { transactions: result.rows, count: parseInt(count.rows[0].count) };
-    }
-
-    addCategoryToTransaction = async (transactionId: string, category: string) => {
-        await this.pool.query(
-            `UPDATE public.transaction SET category = $2 WHERE "providerTransactionId" = $1`,
-            [transactionId, category]
-        );
     }
 }

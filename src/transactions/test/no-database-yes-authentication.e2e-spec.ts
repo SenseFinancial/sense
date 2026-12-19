@@ -4,10 +4,11 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import * as jose from 'jose';
 import { AppModule } from '../src/app.module';
-import { PlaidClientApiWrapperService } from '../src/plaid/plaidClientApiWrapperService';
+import { PlaidClientApiWrapperService } from '../src/service/plaid/plaidClientApiWrapperService';
 import { Configuration } from '../src/infrastructure/configuration';
-import { PlaidTransactionsService } from '../src/plaid/plaidTransactionsService';
+import { PlaidTransactionsService } from '../src/service/plaid/plaidTransactionsService';
 import TransactionsUpdateStatus from '../src/transactionsUpdateStatus';
+import { TransactionsService } from '../src/service/transactionsService';
 
 class UrlData {
     url: string;
@@ -29,6 +30,8 @@ describe('AppController (e2e) no database, testing authentication', () => {
         })
             .overrideProvider(PlaidTransactionsService)
             .useValue(testingPlaidTransactionsService)
+            .overrideProvider(TransactionsService)
+            .useValue(testingTransactionsService)
             .overrideProvider(Configuration)
             .useValue(testingConfiguration)
             .overrideProvider(PlaidClientApiWrapperService)
@@ -47,7 +50,8 @@ describe('AppController (e2e) no database, testing authentication', () => {
         { url: '/beginTransactionsSync?accessToken=sandBoxAccessToken&itemId=sandBoxItemId', type: 'get', expect: 200 },
         { url: '/getAccessTokenForClientId?clientId=asdf', type: 'get', expect: 200 },
         { url: '/addEntity', type: 'post', expect: 201 },
-        { url: '/getTransactions', type: 'get', expect: 200 }
+        { url: '/getTransactions', type: 'get', expect: 200 },
+        { url: '/addTransactions', type: 'post', expect: 201 }
     ];
 
     it('fails when given no jwt token', async () => {
@@ -132,8 +136,12 @@ describe('AppController (e2e) no database, testing authentication', () => {
     let testingPlaidTransactionsService = {
         transactionsSync: () => Promise.resolve(TransactionsUpdateStatus.HistoricalUpdateComplete),
         getAccessTokenForClientId: () => Promise.resolve('asdf'),
+    };
+
+    let testingTransactionsService = {
         addEntity: () => Promise.resolve(''),
-        getTransactionsForClientId: () => Promise.resolve('[]')
+        getTransactionsForClientId: () => Promise.resolve('[]'),
+        addTransactions: () => Promise.resolve()
     };
 
     let testingPlaidClientApiWrapperService = {
