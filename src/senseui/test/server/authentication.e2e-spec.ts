@@ -117,7 +117,7 @@ describe('Test Next.js server authentication', () => {
 
             await Promise.all(routes.map(async (route) => {
                 const response = await requestRoute(route, testHeaders, { itemId: 'item id' });
-                expect(response.status).toBe(200);
+                expect(response.status).not.toBe(401);
             }));
         } catch (err) {
             console.log(`${JSON.stringify(routes[2])} failed.`);

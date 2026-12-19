@@ -1,15 +1,9 @@
-import fs from 'fs';
-import path from 'path';
 import { createServer, type Server } from 'http';
 import request from 'supertest';
 import { NextResponse, NextRequest } from 'next/server';
 import { testAuth } from "./auth.test-instance";
 import type { TestHelpers } from "better-auth/plugins";
 import { headers } from 'next/headers';
-import axios from 'axios';
-import TransactionsUpdateStatus from '@/app/api/transactions/transactionsUpdateStatus';
-import TestAgent from 'supertest/lib/agent';
-import App from 'next/app';
 
 // Mock BetterAuth object so it doesn't go to the database
 jest.mock("../../app/auth/auth", () => {
@@ -50,11 +44,22 @@ jest.mock('@/app/auth/jwt', () => (
 jest.mock('axios');
 
 describe('Test error conditions of /api/transactions/import', () => {
+    let test: TestHelpers;
     let server: Server;
+    let testHeaders: Headers;
 
     beforeAll(async () => {
         const { POST } = jest.requireActual(`../../app/api/transactions/import/route`);
         server = createTestServer(POST);
+
+        const ctx = await testAuth.$context;
+        test = ctx.test;
+
+        // Authentication of this endpoint is tested in authentiocation spec
+        const user = test.createUser({ email: "jest@example.com", name: "Jest User" });
+        await test.saveUser(user);
+        testHeaders = await test.getAuthHeaders({ userId: user.id });
+        jest.mocked(headers).mockResolvedValue(testHeaders);
     });
 
     it('fails if missing required columns', async () => {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
 import Papa, { ParseResult } from 'papaparse';
 import { generateTransactionsJwt } from "@/app/auth/jwt";
+import { returnNullIfAuthorized } from "@/app/auth/utils";
 
 const MAX_SIZE_BYTES = 30 * 1024 * 1024; // 30MB
 
@@ -14,23 +15,22 @@ interface ParsedTransaction {
 }
 
 export async function POST(request: NextRequest) {
+    const auth = await returnNullIfAuthorized();
+    if (auth) return auth;
+
     try {
+        const contentType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+        if (contentType !== 'multipart/form-data' && contentType !== 'application/x-www-form-urlencoded')
+            return NextResponse.json({ error: 'Technical problem importing file' }, { status: 415 });
+
         const formData = await request.formData();
         const file = formData.get("file");
 
-        if (!file || !(file instanceof File)) {
-            return NextResponse.json(
-                { error: "No valid file received" },
-                { status: 400 }
-            );
-        }
+        if (!file || !(file instanceof File))
+            return NextResponse.json({ error: "No valid file received" }, { status: 400 });
 
-        if (file.size > MAX_SIZE_BYTES) {
-            return NextResponse.json(
-                { error: "File exceeds the 30MB limit" },
-                { status: 413 }
-            );
-        }
+        if (file.size > MAX_SIZE_BYTES)
+            return NextResponse.json({ error: "File exceeds the 30MB limit" }, { status: 413 });
 
         const csvContent = await file.text();
 
@@ -47,7 +47,6 @@ export async function POST(request: NextRequest) {
             'TooFewFields',
         ].includes(err.code));
         if (fatalErrors && fatalErrors.length) {
-            console.log('Imported file failed to parse.');
             return NextResponse.json({ error: fatalErrors.map(error => error.message).join(', ') }, { status: 400 });
         }
 
