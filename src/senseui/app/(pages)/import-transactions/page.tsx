@@ -67,8 +67,15 @@ export default function ImportTransactions() {
             setFile(null);
             if (fileInputRef.current) fileInputRef.current.value = "";
         } catch (error: any) {
+            if (axios.isAxiosError(error)) {
+                if (error.response)
+                    setToastMessage(`${error.response.data.error} ${error.response.data.message}.`);
+                else
+                    setToastMessage(error.message);
+            } else {
+                setToastMessage(error);
+            }
             setIsToastOpen(true);
-            setToastMessage(`Error uploading file: ${error.message}.`);
         } finally {
             setIsUploading(false);
         }

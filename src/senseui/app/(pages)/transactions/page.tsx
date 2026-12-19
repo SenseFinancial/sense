@@ -115,6 +115,35 @@ export default function Transactions() {
         setResetTriggerCount(resetTriggerCount + 1);
     }
 
+    const getPaginationRange = (currentPage: number, pageCount: number): (number | "...")[] => {
+        if (pageCount <= 7) {
+            return Array.from({ length: pageCount }, (_, i) => i + 1);
+        }
+
+        const pages: (number | "...")[] = [1];
+        const start = Math.max(2, currentPage - 1);
+        const end = Math.min(pageCount - 1, currentPage + 1);
+
+        if (start > 2) {
+            pages.push("...");
+        }
+
+        for (let i = start; i <= end; i++) {
+            pages.push(i);
+        }
+
+        if (end < pageCount - 1) {
+            pages.push("...");
+        }
+
+        pages.push(pageCount);
+
+        return pages;
+    };
+
+    const startItem = totalTransactions === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    const endItem = totalTransactions === 0 ? 0 : startItem + transactions.length - 1;
+
     return (
         <CheckSignIn>
             <PageHeader title="Transactions" subtitle="Manage and view transactions used for analytics." />
@@ -289,7 +318,9 @@ export default function Transactions() {
                 </table>
                 <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 bg-white px-6 py-3 sm:flex-row">
                     <p className="text-sm text-gray-600">
-                        Showing <span className="font-medium text-gray-900">1</span> to <span className="font-medium text-gray-900">{transactions.length}</span> of <span className="font-medium text-gray-900">{totalTransactions}</span> results
+                        Showing <span className="font-medium text-gray-900">{startItem}</span>{" "}
+                        to <span className="font-medium text-gray-900">{endItem}</span>{" "}
+                        of <span className="font-medium text-gray-900">{totalTransactions}</span> results
                     </p>
 
                     <nav aria-label="Table pagination" className="inline-flex -space-x-px rounded-md shadow-xs">
@@ -302,30 +333,38 @@ export default function Transactions() {
                             Previous
                         </button>
 
-                        {Array.from({ length: pageCount }, (_, index) => currentPage === index + 1
-                            ?
-                            (
+                        {getPaginationRange(currentPage, pageCount).map((page, index) => {
+                            if (page === "...") {
+                                return (
+                                    <span
+                                        key={`ellipsis-${index}`}
+                                        className="border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-500 select-none"
+                                    >
+                                        ...
+                                    </span>
+                                );
+                            }
+
+                            return currentPage === page ? (
                                 <button
-                                    key={index + 1}
+                                    key={page}
                                     type="button"
                                     aria-current="page"
                                     className="z-10 border border-indigo-600 bg-indigo-50 px-3.5 py-1.5 text-sm font-semibold text-indigo-600"
                                 >
-                                    {index + 1}
+                                    {page}
                                 </button>
-                            )
-                            :
-                            (
+                            ) : (
                                 <button
-                                    key={index + 1}
+                                    key={page}
                                     type="button"
-                                    className="cursor-pointer border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 "
-                                    onClick={() => changeCurrentPage(index + 1)}
+                                    className="cursor-pointer border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                                    onClick={() => changeCurrentPage(page)}
                                 >
-                                    {index + 1}
+                                    {page}
                                 </button>
-                            )
-                        )}
+                            );
+                        })}
 
                         <button
                             type="button"
