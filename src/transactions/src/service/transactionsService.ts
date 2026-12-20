@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 import { Database } from '../database/database';
-import { Logger } from '../infrastructure/logger';
 import { TransactionDto } from '../dto/AddTransactionsDto';
 import FilterDto from '../dto/FilterDto';
 import TransactionsUpdateStatus from '../transactionsUpdateStatus';
@@ -10,9 +11,9 @@ import Transaction from '../database/Transaction';
 @Injectable()
 export class TransactionsService {
     constructor(
-        private readonly database: Database,
-        private readonly logger: Logger,
+        private readonly database: Database
     ) {
+        dayjs.extend(customParseFormat);
     }
 
     addEntity = async (clientId: string, accessToken: string, providerEntityId: string) => {
@@ -22,6 +23,23 @@ export class TransactionsService {
     getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string, pageSize: number, currentPage: number, filter: FilterDto) => {
         return await this.database.getTransactionsForClientId(clientId, sortKey, sortDirection, pageSize, currentPage, filter);
     };
+
+    private normalizeStrictDate = (input: string) => {
+        const ACCEPTED_FORMATS = [
+            'YYYY-MM-DD',
+            'DD/MM/YYYY',
+            'MM-DD-YYYY',
+            'MMM D, YYYY',
+            'D MMM YYYY'
+        ];
+        const parsed = dayjs(input.trim(), ACCEPTED_FORMATS, true);
+
+        if (!parsed.isValid()) {
+            throw new Error(`Unrecognized date format: ${input}`);
+        }
+
+        return parsed.format('YYYY-MM-DD');
+    }
 
     addTransactions = async (clientId: string, transactions: TransactionDto[]) => {
         if (transactions.length === 0)
@@ -44,7 +62,7 @@ export class TransactionsService {
             accountId: accountIds.get(providerAccountId),
             providerAccountId: providerAccountId,
             amount: transaction.amount,
-            date: transaction.date,
+            date: this.normalizeStrictDate(transaction.date),
             originalDescription: transaction.description,
             balance: transaction.balance,
             currencyCode: transaction.currencyCode || 'CAD'
