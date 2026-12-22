@@ -7,12 +7,14 @@ import AddEntityDto from './dto/AddEntityDto';
 import { Logger } from './infrastructure/logger';
 import { AddTransactionsDto } from './dto/AddTransactionsDto';
 import { TransactionsService } from './service/transactionsService';
+import { AnalysisService } from './service/analysisService';
 
 @Controller()
 export class AppController {
   constructor(
     private readonly plaidTransactionsService: PlaidTransactionsService,
     private readonly transactionsService: TransactionsService,
+    private readonly analysisService: AnalysisService,
     private readonly authentication: Authentication,
     private readonly logger: Logger) { }
 
@@ -60,6 +62,13 @@ export class AppController {
     });
   }
 
+  @Get('getCashFlow')
+  async getCashFlow(@Headers('authorization') token: string, @Query('clientId') clientId: string) {
+    return this.runWithErrorCatchAndAuthentication('getCashFlow', `for clientId ${clientId}`, token, async () => {
+      return await this.analysisService.getCashFlow(clientId);
+    });
+  }
+
   private async runWithErrorCatchAndAuthentication(methodName: string, identifier: string, token: string, func: () => Promise<any>) {
     try {
       this.logger.info(`Starting method ${methodName} ${identifier}.`);
@@ -86,7 +95,7 @@ export class AppController {
 
       throw new InternalServerErrorException(`Failed to method ${methodName}.`);
     } finally {
-      this.logger.info(`Ending method getTransactions ${identifier}.`);
+      this.logger.info(`Ending method ${methodName} ${identifier}.`);
     }
   }
 }

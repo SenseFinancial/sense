@@ -13,6 +13,7 @@ import { Authentication } from './infrastructure/authentication';
 import { PoolFactory } from './database/poolFactory';
 import { Encryption } from './infrastructure/encryption';
 import { TransactionsService } from './service/transactionsService';
+import { AnalysisService } from './service/analysisService';
 
 @Module({
   imports: [
@@ -32,7 +33,8 @@ import { TransactionsService } from './service/transactionsService';
     PoolFactory,
     Authentication,
     Encryption,
-    TransactionsService
+    TransactionsService,
+    AnalysisService
   ],
 })
 export class AppModule { }

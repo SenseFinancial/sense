@@ -162,7 +162,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneGetTransactionsTransaction.type).toEqual('code');
     expect(oneGetTransactionsTransaction.merchantEntityId).toEqual('eyg8o776k0QmNgVpAmaQj4WgzW9Qzo6O51gdd');
     expect(oneGetTransactionsTransaction.category).toEqual('TRANSPORTATION');
-    expect(oneGetTransactionsTransaction.runningBalance).toEqual('1');
+    expect(oneGetTransactionsTransaction.balance).toEqual('1');
     expect(oneGetTransactionsTransaction.accountName).toEqual('Plaid Checking');
     expect(oneGetTransactionsTransaction.accountType).toEqual('depository');
     expect(oneGetTransactionsTransaction.accountSubtype).toEqual('checking');

@@ -228,45 +228,48 @@ export class Database implements OnApplicationShutdown {
         return result.rows[0].providerEntityId;
     }
 
-    getTransactionsForClientId = async (clientId: string, sortKey: string, sortDirection: string, pageSize: number, currentPage: number, filter: FilterDto) => {
+    getTransactionsForClientId = async (clientId: string, sortKey?: string, sortDirection?: string, pageSize?: number, currentPage?: number, filter?: FilterDto) => {
         const allowedColumns = ['date', 'merchantName', 'amount', 'originalDescription', 'accountName', 'category'];
         const allowedDirections = ['ASC', 'DESC', 'asc', 'desc'];
 
-        const column = allowedColumns.includes(sortKey) ? sortKey : 'date';
-        const direction = allowedDirections.includes(sortDirection)
-            ? sortDirection.toUpperCase()
+        const column = allowedColumns.includes(sortKey ?? '') ? sortKey : 'date';
+        const direction = allowedDirections.includes(sortDirection ?? '')
+            ? sortDirection?.toUpperCase()
             : 'DESC';
-        const offset = pageSize * (currentPage - 1);
+
+        let offset = null;
+        if (pageSize && currentPage)
+            offset = pageSize * (currentPage - 1);
 
         const conditions: string[] = [];
         const values: any[] = [clientId];
 
-        if (filter.description) {
+        if (filter?.description) {
             values.push(`%${filter.description}%`);
             conditions.push(`"originalDescription" ILIKE $${values.length}`);
         }
-        if (filter.merchantName) {
+        if (filter?.merchantName) {
             values.push(`%${filter.merchantName}%`);
             conditions.push(`"merchantName" ILIKE $${values.length}`);
         }
-        if (filter.accountName) {
+        if (filter?.accountName) {
             values.push(`%${filter.accountName}%`);
             conditions.push(`"accountName" ILIKE $${values.length}`);
         }
-        if (filter.startDate && filter.endDate) {
+        if (filter?.startDate && filter.endDate) {
             values.push(`%${filter.startDate}%`);
             values.push(`%${filter.endDate}%`);
             conditions.push(`"date" BETWEEN $${values.length - 1} AND $${values.length}`);
         }
-        if (filter.minimumAmount) {
+        if (filter?.minimumAmount) {
             values.push(filter.minimumAmount);
             conditions.push(`"amount" >= $${values.length}`);
         }
-        if (filter.maximumAmount) {
+        if (filter?.maximumAmount) {
             values.push(filter.maximumAmount);
             conditions.push(`"amount" <= $${values.length}`);
         }
-        if (filter.categoryList && filter.categoryList.length > 0) {
+        if (filter?.categoryList && filter.categoryList.length > 0) {
             const categoryConditions: string[] = []
             filter.categoryList.forEach(categoryCode => {
                 values.push(categoryCode);
@@ -274,24 +277,26 @@ export class Database implements OnApplicationShutdown {
             });
             conditions.push(categoryConditions.join(' OR '));
         }
-        if (filter.uncategorized) {
+        if (filter?.uncategorized) {
             conditions.push("category IS NULL")
         }
 
         const whereClause = conditions.length > 0 ? (' AND ' + conditions.join(' AND ')) : '';
 
-        const transactionsQuery = `SELECT public.transaction.id, public.transaction."createdAt", public.transaction."modifiedAt", 
+        let transactionsQuery = `SELECT public.transaction.id, public.transaction."createdAt", public.transaction."modifiedAt", 
 	            "accountId", public.transaction."providerAccountId", "providerTransactionId", amount, 
 	            "currencyCode", date, address, city, region, "postalCode", "countryCode", "merchantName", 
 	            "originalDescription", "paymentChannel", public.transaction.type, "merchantEntityId", 
-	            category, public.transaction.balance as "runningBalance",
+	            category, public.transaction.balance,
 	            name as "accountName", public.account.type as "accountType", public.account.subtype as "accountSubtype"
             FROM public.transaction
             INNER JOIN public.account on public.transaction."accountId" = public.account.id
             INNER JOIN public.entity on public.account."entityId" = public.entity.id
             WHERE public.entity."clientId" = $1 ${whereClause}
-            ORDER BY "${column}" ${direction}
-            OFFSET ${offset} LIMIT ${pageSize}`;
+            ORDER BY "${column}" ${direction}`;
+
+        if (offset)
+            transactionsQuery += ` OFFSET ${offset} LIMIT ${pageSize}`;
 
         const countQuery = `
             SELECT COUNT(*) 
