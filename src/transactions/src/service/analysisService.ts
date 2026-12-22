@@ -103,8 +103,12 @@ export class AnalysisService {
     return [...sortedResult, ...incompleteTxs];
   }
 
-  private getMonth(transaction: Transaction) {
-    return transaction.date?.split('-')[1] ?? '0';
+  private getYearAndMonth(transaction: Transaction) {
+    const pieces = transaction.date?.split('-');
+    if (!pieces)
+      return "0-0";
+
+    return pieces[0] + '-' + pieces[1];
   }
 
   private roundToDecimal(num: number, decimals = 2) {
@@ -140,8 +144,8 @@ export class AnalysisService {
 
   async getCashFlow(clientId: string): Promise<CashFlowDataDto> {
     const transactions = await this.database.getTransactionsForClientId(clientId);
-    const byMonth = Object.groupBy(transactions.transactions, (transaction: Transaction) => this.getMonth(transaction));
-    const months = Object.entries(byMonth).map(([month, transactions]) => [Number(month), this.createCashFlowEntry(transactions)]);
+    const byMonthAndYear = Object.groupBy(transactions.transactions, (transaction: Transaction) => this.getYearAndMonth(transaction));
+    const months = Object.entries(byMonthAndYear).map(([monthAndYear, transactions]) => [monthAndYear, this.createCashFlowEntry(transactions)]);
 
     return { months };
   }

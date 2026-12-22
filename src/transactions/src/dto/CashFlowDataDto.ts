@@ -1,5 +1,5 @@
 export class CashFlowDataDto {
-    months: (number | CashFlowEntryDto)[][];
+    months: (string | CashFlowEntryDto)[][];
 }
 
 export class CashFlowEntryDto {

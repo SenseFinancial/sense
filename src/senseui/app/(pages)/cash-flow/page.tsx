@@ -9,6 +9,7 @@ import Toast from "@/app/component/toast";
 
 export default function CashFlow() {
     const { data: session } = authClient.useSession();
+    const [monthsData, setMonthsData] = useState<any | undefined>(undefined);
     const [incomeData, setIncomeData] = useState<any | undefined>(undefined);
     const [expensesData, setExpensesData] = useState<any | undefined>(undefined);
     const [endingBalanceData, setEndingBalanceData] = useState<any | undefined>(undefined);
@@ -31,16 +32,15 @@ export default function CashFlow() {
                     return;
 
                 const response = await axios.get(`/api/transactions/getCashFlow?clientId=${clientId}`);
+                const sortedData = response.data.months.toSorted(([keyA]: [string, any], [keyB]: [string, any]) => keyA.localeCompare(keyB));
+                const sortedTransactionsData = sortedData.map(([_, obj]: [string, any]) => obj);
 
-                const monthData = response.data.months
-                    .toSorted(([keyA]: [number], [keyB]: [number]) => keyA - keyB)
-                    .map(([_, obj]: [_: string, obj: any]) => obj);
-
-                setIncomeData(monthData.map((data: any) => data.income));
-                setExpensesData(monthData.map((data: any) => data.expenses));
-                setEndingBalanceData(monthData.map((data: any) => data.endingBalance));
-                setStartingBalanceData(monthData.map((data: any) => data.startingBalance));
-                setNetData(monthData.map((data: any) => data.income + data.expenses));
+                setMonthsData(sortedData.map(([key, obj]: [string, any]) => key));
+                setIncomeData(sortedTransactionsData.map((data: any) => data.income));
+                setExpensesData(sortedTransactionsData.map((data: any) => data.expenses));
+                setEndingBalanceData(sortedTransactionsData.map((data: any) => data.endingBalance));
+                setStartingBalanceData(sortedTransactionsData.map((data: any) => data.startingBalance));
+                setNetData(sortedTransactionsData.map((data: any) => data.income + data.expenses));
             } catch (err) {
                 setToastMessage('Error getting transactions.');
             }
@@ -49,7 +49,7 @@ export default function CashFlow() {
     }, [session]);
 
     useEffect(() => {
-        if (!incomeData && !expensesData) return;
+        if (!incomeData && !expensesData && !monthsData) return;
 
         let isCancelled = false;
         let chart: ApexCharts | undefined;
@@ -83,10 +83,7 @@ export default function CashFlow() {
                     { name: "Ending Balance", type: 'line', data: endingBalanceData },
                 ],
                 xaxis: {
-                    categories: [
-                        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-                    ],
+                    categories: monthsData,
                 },
                 yaxis: [
                     {
