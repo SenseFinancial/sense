@@ -31,7 +31,7 @@ describe('AppController', () => {
         analysisService = new AnalysisService(mockDatabase);
     });
 
-    it('Calculates monthly income, expenses and balances', async () => {
+    it('calculates monthly income, expenses and balances', async () => {
         const clientId = "theclient";
         const cashflow = await analysisService.getCashFlow(clientId);
 
@@ -42,5 +42,17 @@ describe('AppController', () => {
                 ['2026-07', { "expenses": -10, "income": 8, endingBalance: 16, startingBalance: 18 }],
                 ['2027-01', { "expenses": 0, "income": 4, endingBalance: 20, startingBalance: 16 }],
             ]);
+    });
+
+    it('projects cash flow forward by a year given existing data', async () => {
+        const clientId = "theclient";
+        const cashflow = await analysisService.projectCashFlow(clientId);
+
+        expect(cashflow.months).toEqual([
+            ["2027-01", { "endingBalance": 16, "expenses": -6, "income": 2, "startingBalance": 20 }],
+            ["2027-02", { "endingBalance": 38, "expenses": 0, "income": 22, "startingBalance": 16 }],
+            ["2027-07", { "endingBalance": 36, "expenses": -10, "income": 8, "startingBalance": 38 }],
+            ["2028-01", { "endingBalance": 40, "expenses": 0, "income": 4, "startingBalance": 36 }]
+        ]);
     });
 });

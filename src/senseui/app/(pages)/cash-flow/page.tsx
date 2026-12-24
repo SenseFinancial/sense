@@ -6,15 +6,25 @@ import authClient from '@/app/auth/auth-client';
 import PageHeader from "@/app/component/page-header";
 import axios from "axios";
 import Toast from "@/app/component/toast";
+import Button from "@/app/component/button";
+
+interface ChartData {
+    income: number[],
+    expenses: number[],
+    net: number[],
+    endingBalances: number[],
+    startingBalances: number[],
+    projectedIncome: number[],
+    projectedExpenses: number[],
+    projectedNet: number[],
+    projectedStartingBalances: number[],
+    projectedEndingBalances: number[],
+}
 
 export default function CashFlow() {
     const { data: session } = authClient.useSession();
-    const [monthsData, setMonthsData] = useState<any | undefined>(undefined);
-    const [incomeData, setIncomeData] = useState<any | undefined>(undefined);
-    const [expensesData, setExpensesData] = useState<any | undefined>(undefined);
-    const [endingBalanceData, setEndingBalanceData] = useState<any | undefined>(undefined);
-    const [netData, setNetData] = useState<any | undefined>(undefined);
-    const [startingBalanceData, setStartingBalanceData] = useState<any | undefined>(undefined);
+    const [historicalData, setHistoricalData] = useState<any>(undefined);
+    const [projectedData, setProjectedData] = useState<any>(undefined);
     const [isToastOpen, setIsToastOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
 
@@ -23,6 +33,28 @@ export default function CashFlow() {
         currency: 'CAD',
         maximumFractionDigits: 2,
     });
+
+    function createCompleteData(): ChartData {
+        const projectedNulls = Array(projectedData?.length ?? 0).fill(null);
+        const historicalNulls = Array(historicalData?.length ?? 0).fill(null);
+
+        return {
+            income: [...historicalData.map(([key, data]: [string, any]) => data.income), ...projectedNulls],
+            expenses: [...historicalData.map(([key, data]: [string, any]) => data.expenses), ...projectedNulls],
+            net: [...historicalData.map(([key, data]: [string, any]) => data.income + data.expenses), ...projectedNulls],
+            startingBalances: [...historicalData.map(([key, data]: [string, any]) => data.startingBalance), ...projectedNulls],
+            endingBalances: [...historicalData.map(([key, data]: [string, any]) => data.endingBalance), ...projectedNulls],
+            projectedIncome: [...historicalNulls, ...(projectedData ?? []).map(([key, data]: [string, any]) => data.income)],
+            projectedExpenses: [...historicalNulls, ...(projectedData ?? []).map(([key, data]: [string, any]) => data.expenses)],
+            projectedNet: [...historicalNulls, ...(projectedData ?? []).map(([key, data]: [string, any]) => data.income + data.expenses)],
+            projectedStartingBalances: [...historicalNulls, ...(projectedData ?? []).map(([key, data]: [string, any]) => data.startingBalance)],
+            projectedEndingBalances: [...historicalNulls, ...(projectedData ?? []).map(([key, data]: [string, any]) => data.endingBalance)]
+        } as ChartData
+    }
+
+    function createMonthsData() {
+        return [...historicalData ?? [], ...projectedData ?? []].map(([key, obj]: [string, any]) => key);
+    }
 
     useEffect(() => {
         async function getCashFlowData() {
@@ -33,14 +65,7 @@ export default function CashFlow() {
 
                 const response = await axios.get(`/api/transactions/getCashFlow?clientId=${clientId}`);
                 const sortedData = response.data.months.toSorted(([keyA]: [string, any], [keyB]: [string, any]) => keyA.localeCompare(keyB));
-                const sortedTransactionsData = sortedData.map(([_, obj]: [string, any]) => obj);
-
-                setMonthsData(sortedData.map(([key, obj]: [string, any]) => key));
-                setIncomeData(sortedTransactionsData.map((data: any) => data.income));
-                setExpensesData(sortedTransactionsData.map((data: any) => data.expenses));
-                setEndingBalanceData(sortedTransactionsData.map((data: any) => data.endingBalance));
-                setStartingBalanceData(sortedTransactionsData.map((data: any) => data.startingBalance));
-                setNetData(sortedTransactionsData.map((data: any) => data.income + data.expenses));
+                setHistoricalData(sortedData);
             } catch (err) {
                 setToastMessage('Error getting transactions.');
             }
@@ -49,7 +74,7 @@ export default function CashFlow() {
     }, [session]);
 
     useEffect(() => {
-        if (!incomeData && !expensesData && !monthsData) return;
+        if (!historicalData) return;
 
         let isCancelled = false;
         let chart: ApexCharts | undefined;
@@ -63,10 +88,13 @@ export default function CashFlow() {
 
             el.innerHTML = "";
 
+            const completeData = createCompleteData();
+            const monthsData = createMonthsData();
+
             chart = new ApexChartsLib(el, {
                 chart: { type: "bar", height: 300, stacked: true },
                 stroke: {
-                    width: [0, 0, 3, 3],
+                    width: [0, 0, 3, 3, 0, 0, 3, 3],
                     curve: 'smooth',
                 },
                 plotOptions: {
@@ -77,10 +105,14 @@ export default function CashFlow() {
                     },
                 },
                 series: [
-                    { name: "Income", type: 'column', data: incomeData },
-                    { name: "Expenses", type: 'column', data: expensesData },
-                    { name: "Net", type: 'line', data: netData },
-                    { name: "Ending Balance", type: 'line', data: endingBalanceData },
+                    { name: "Income", type: 'column', data: completeData?.income },
+                    { name: "Expenses", type: 'column', data: completeData?.expenses },
+                    { name: "Net", type: 'line', data: completeData?.net },
+                    { name: "Ending Balance", type: 'line', data: completeData?.endingBalances },
+                    { name: "Projected Income", type: 'column', data: completeData?.projectedIncome },
+                    { name: "Projected Expenses", type: 'column', data: completeData?.projectedExpenses },
+                    { name: "Projected Net", type: 'line', data: completeData?.projectedNet },
+                    { name: "Projected End Balance", type: 'line', data: completeData?.projectedEndingBalances }
                 ],
                 xaxis: {
                     categories: monthsData,
@@ -93,7 +125,7 @@ export default function CashFlow() {
                 ],
                 dataLabels: {
                     enabled: true,
-                    enabledOnSeries: [0, 1],
+                    enabledOnSeries: [0, 1, 4, 5],
                     style: {
                         colors: ['#666666'],
                     },
@@ -107,11 +139,11 @@ export default function CashFlow() {
                     custom: ({ series, dataPointIndex, w }: { series: number[][], dataPointIndex: number, w: any }) => {
                         const month = w.globals.labels[dataPointIndex];
                         const colours = w.globals.colors;
-                        const income = currencyFormatter.format(series[0][dataPointIndex]);
-                        const expenses = currencyFormatter.format(series[1][dataPointIndex]);
-                        const net = currencyFormatter.format(series[2][dataPointIndex]);
-                        const endingBalance = currencyFormatter.format(series[3][dataPointIndex]);
-                        const startingBalance = currencyFormatter.format(startingBalanceData[dataPointIndex]);
+                        const income = currencyFormatter.format(series[0][dataPointIndex] ?? series[4][dataPointIndex]);
+                        const expenses = currencyFormatter.format(series[1][dataPointIndex] ?? series[5][dataPointIndex]);
+                        const net = currencyFormatter.format(series[2][dataPointIndex] ?? series[6][dataPointIndex]);
+                        const endingBalance = currencyFormatter.format(series[3][dataPointIndex] ?? series[7][dataPointIndex]);
+                        const startingBalance = currencyFormatter.format((completeData?.startingBalances[dataPointIndex] ?? completeData?.projectedStartingBalances[dataPointIndex]) ?? 0);
 
                         return `
                             <div style="padding: 8px">
@@ -139,7 +171,14 @@ export default function CashFlow() {
             isCancelled = true;
             chart?.destroy();
         };
-    }, [incomeData, expensesData]);
+    }, [projectedData, historicalData]);
+
+    async function projectCashFlow() {
+        const clientId = session?.user.id;
+        const response = await axios.get(`/api/transactions/projectCashFlow?clientId=${clientId}`);
+        const sortedData = response.data.months.toSorted(([keyA]: [string, any], [keyB]: [string, any]) => keyA.localeCompare(keyB));
+        setProjectedData(sortedData);
+    }
 
     return (
         <CheckSignIn>
@@ -147,6 +186,9 @@ export default function CashFlow() {
 
             <div className="p-4">
                 <div id="column-chart"></div>
+            </div>
+            <div>
+                <Button onClick={projectCashFlow}>Project...</Button>
             </div>
             <Toast isOpen={isToastOpen} onRequestClose={() => setIsToastOpen(false)} message={toastMessage} />
         </CheckSignIn>
