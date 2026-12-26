@@ -137,6 +137,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneTransaction.providerDetailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES');
     expect(oneTransaction.category).toEqual('TRANSPORTATION');
     expect(oneTransaction.balance).toEqual('1');
+    expect(oneTransaction.clientId).toEqual('asdf');
 
     const getTransactionsResult = await request(app.getHttpServer())
       .get('/getTransactions?clientId=asdf&pageSize=1000&currentPage=1')
@@ -235,6 +236,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(transactionsResp.rows[0].providerPrimaryCategory).toEqual('TRANSPORTATION1');
     expect(transactionsResp.rows[0].providerDetailedCategory).toEqual('TRANSPORTATION_TAXIS_AND_RIDE_SHARES1');
     expect(transactionsResp.rows[0].balance).toEqual('5');
+    expect(transactionsResp.rows[0].clientId).toEqual('wqer');
   });
 
   it('removes transactions using transactionsSync', async () => {
@@ -294,14 +296,15 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(accessToken).toEqual('accessTokeny');
   });
 
-  it('add entity, add accounts, add transactions using addTransactions', async () => {
+  it('add entity, add accounts, add transactions using addTransactions, then updates inclusion', async () => {
     const dto: AddTransactionsDto = {
       clientId: 'asdf',
       transactions: data_add_entity_accounts_transactions.data.added.map((transaction: PlaidTransaction): TransactionDto => ({
         date: transaction.date,
         amount: transaction.amount,
         balance: transaction.running_balance,
-        description: transaction.original_description
+        description: transaction.original_description,
+        currencyCode: undefined
       }))
     };
 
@@ -336,6 +339,25 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneTransaction.date).toEqual('2026-10-08');
     expect(oneTransaction.balance).toEqual('4');
     expect(oneTransaction.originalDescription).toEqual('Starbucks addTransactions test');
+    expect(oneTransaction.currencyCode).toEqual('CAD');
+    expect(oneTransaction.clientId).toEqual('asdf');
+    expect(oneTransaction.includedInCashFlow).toEqual(true);
+
+    await request(app.getHttpServer())
+      .post('/updateInclusion')
+      .send({
+        clientId: 'asdf',
+        transactionInclusion: [
+          { transactionId: oneTransaction.id, included: false }
+        ]
+      })
+      .expect(201);
+
+    const afterExclusionTransactionsResp = await pool.query(`SELECT * FROM transaction`);
+    const theSameTransaction = afterExclusionTransactionsResp.rows.find(row => row.originalDescription === "Starbucks addTransactions test");
+    expect(theSameTransaction.id).toEqual(oneTransaction.id);
+    expect(theSameTransaction.clientId).toEqual('asdf');
+    expect(theSameTransaction.includedInCashFlow).toEqual(false);
   });
 
   let testingConfiguration = {

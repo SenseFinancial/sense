@@ -1,4 +1,4 @@
-export default class AddEntityDto {
+export interface AddEntityDto {
     accessToken: string;
     clientId: string;
     providerEntityId: string;

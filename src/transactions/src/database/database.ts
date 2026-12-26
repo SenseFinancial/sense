@@ -3,9 +3,11 @@ import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { Logger } from '../infrastructure/logger';
 import { PoolFactory } from './poolFactory';
 import { Encryption } from '../infrastructure/encryption';
-import FilterDto from '../dto/FilterDto';
+import { FilterDto } from '../dto/FilterDto';
 import Account from './Account';
 import Transaction from './Transaction';
+
+type Inclusion = { transactionId: number, included: boolean };
 
 @Injectable()
 export class Database implements OnApplicationShutdown {
@@ -127,12 +129,13 @@ export class Database implements OnApplicationShutdown {
             "providerPrimaryCategory",
             "providerDetailedCategory",
             "category",
-            "balance"
+            "balance",
+            "clientId"
         ) VALUES `;
 
         await Promise.all(transactions.map(async transaction => {
             await this.pool.query(
-                insertSql + "($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)",
+                insertSql + "($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)",
                 [
                     transaction.accountId,
                     transaction.providerAccountId,
@@ -153,7 +156,8 @@ export class Database implements OnApplicationShutdown {
                     transaction.providerPrimaryCategory,
                     transaction.providerDetailedCategory,
                     transaction.category,
-                    transaction.balance
+                    transaction.balance,
+                    transaction.clientId
                 ]
             );
         }));
@@ -178,7 +182,8 @@ export class Database implements OnApplicationShutdown {
                     "providerPrimaryCategory" = $15,
                     "providerDetailedCategory" = $16,
                     "category" = $17,
-                    "balance" = $18
+                    "balance" = $18,
+                    "clientId" = $19
                 WHERE "providerTransactionId" = $1`,
                 [
                     transaction.providerTransactionId,
@@ -198,7 +203,8 @@ export class Database implements OnApplicationShutdown {
                     transaction.providerPrimaryCategory,
                     transaction.providerDetailedCategory,
                     transaction.category,
-                    transaction.balance
+                    transaction.balance,
+                    transaction.clientId
                 ]);
         }));
     };
@@ -291,8 +297,7 @@ export class Database implements OnApplicationShutdown {
 	            name as "accountName", public.account.type as "accountType", public.account.subtype as "accountSubtype"
             FROM public.transaction
             INNER JOIN public.account on public.transaction."accountId" = public.account.id
-            INNER JOIN public.entity on public.account."entityId" = public.entity.id
-            WHERE public.entity."clientId" = $1 ${whereClause}
+            WHERE public.transaction."clientId" = $1 ${whereClause}
             ORDER BY "${column}" ${direction}`;
 
         if (offset)
@@ -301,12 +306,30 @@ export class Database implements OnApplicationShutdown {
         const countQuery = `
             SELECT COUNT(*) 
             FROM public.transaction 
-            INNER JOIN public.account on public.transaction."accountId" = public.account.id
-            INNER JOIN public.entity on public.account."entityId" = public.entity.id
-            WHERE public.entity."clientId" = $1 ${whereClause}`;
+            WHERE public.transaction."clientId" = $1 ${whereClause}`;
 
         const result = await this.pool.query(transactionsQuery, values);
         const count = await this.pool.query(countQuery, values);
         return { transactions: result.rows, count: parseInt(count.rows[0].count) };
+    }
+
+    updateInclusion = async (clientId: string, inclusions: Inclusion[]) => {
+        if (inclusions.length === 0) return;
+
+        const transactionIds = inclusions.map((item) => item.transactionId);
+        const includedStates = inclusions.map((item) => item.included);
+
+        const query = `
+            UPDATE public.transaction
+            SET "includedInCashFlow" = data.included
+            FROM (
+                SELECT 
+                    UNNEST($1::int[]) AS transaction_id,
+                    UNNEST($2::boolean[]) AS included
+            ) AS data
+            WHERE id = data.transaction_id AND transaction."clientId" = $3
+        `;
+
+        await this.pool.query(query, [transactionIds, includedStates, clientId]);
     }
 }

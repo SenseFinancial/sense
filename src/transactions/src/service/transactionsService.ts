@@ -3,10 +3,12 @@ import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 import { Database } from '../database/database';
 import { TransactionDto } from '../dto/AddTransactionsDto';
-import FilterDto from '../dto/FilterDto';
+import { FilterDto } from '../dto/FilterDto';
 import TransactionsUpdateStatus from '../transactionsUpdateStatus';
 import Account from '../database/Account';
 import Transaction from '../database/Transaction';
+
+type Inclusion = { transactionId: number, included: boolean };
 
 @Injectable()
 export class TransactionsService {
@@ -65,8 +67,13 @@ export class TransactionsService {
             date: this.normalizeStrictDate(transaction.date),
             originalDescription: transaction.description,
             balance: transaction.balance,
-            currencyCode: transaction.currencyCode || 'CAD'
+            currencyCode: transaction.currencyCode || 'CAD',
+            clientId: clientId
         }));
         await this.database.bulkAddTransactions(insertTransactions);
     };
+
+    updateInclusion = async (clientId: string, inclusions: Inclusion[]) => {
+        await this.database.updateInclusion(clientId, inclusions);
+    }
 }

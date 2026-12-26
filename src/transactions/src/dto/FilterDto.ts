@@ -1,4 +1,4 @@
-export default interface FilterDto {
+export interface FilterDto {
     description: string,
     merchantName: string,
     accountName: string,

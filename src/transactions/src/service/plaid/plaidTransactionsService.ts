@@ -53,7 +53,7 @@ export class PlaidTransactionsService {
             await this.database.addOrUpdateAccounts(entityId, accounts);
 
             const accountIds = await this.database.getAccountIds(entityId);
-            const mapTransactions = this.getTransactionFromPlaidTransaction(accountIds);
+            const mapTransactions = this.getTransactionFromPlaidTransaction(clientId, accountIds);
             await this.database.bulkAddTransactions(data.added.map(mapTransactions));
             await this.database.bulkUpdateTransactions(data.modified.map(mapTransactions));
             await this.database.bulkRemoveTransactions(data.removed.map((plaidTransaction: RemovedTransaction): Transaction => ({
@@ -81,7 +81,7 @@ export class PlaidTransactionsService {
         };
     }
 
-    private getTransactionFromPlaidTransaction = (accountIds: Map<string, number>) => (plaidTransaction: PlaidTransaction): Transaction => ({
+    private getTransactionFromPlaidTransaction = (clientId: string, accountIds: Map<string, number>) => (plaidTransaction: PlaidTransaction): Transaction => ({
         accountId: accountIds.get(plaidTransaction.account_id),
         providerAccountId: plaidTransaction.account_id,
         providerTransactionId: plaidTransaction.transaction_id,
@@ -101,7 +101,8 @@ export class PlaidTransactionsService {
         providerPrimaryCategory: plaidTransaction.personal_finance_category?.primary,
         providerDetailedCategory: plaidTransaction.personal_finance_category?.detailed,
         category: this.category.getCategoryFromPlaidCategory(plaidTransaction.personal_finance_category?.detailed)?.code,
-        balance: plaidTransaction.running_balance
+        balance: plaidTransaction.running_balance,
+        clientId: clientId
     });
 
     private getTransactionsUpdateStatus = (plaidStatus: string) => {

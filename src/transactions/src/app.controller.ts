@@ -3,11 +3,12 @@ import { PlaidTransactionsService } from './service/plaid/plaidTransactionsServi
 import { Authentication } from './infrastructure/authentication';
 import { JOSEError } from 'jose/errors';
 import { PlaidError } from 'plaid';
-import AddEntityDto from './dto/AddEntityDto';
+import type { AddEntityDto } from './dto/AddEntityDto';
 import { Logger } from './infrastructure/logger';
-import { AddTransactionsDto } from './dto/AddTransactionsDto';
+import type { AddTransactionsDto } from './dto/AddTransactionsDto';
 import { TransactionsService } from './service/transactionsService';
 import { AnalysisService } from './service/analysisService';
+import type { TransactionInclusionDto, UpdateInclusionDto } from './dto/UpdateInclusionDto';
 
 @Controller()
 export class AppController {
@@ -73,6 +74,13 @@ export class AppController {
   async projectCashFlow(@Headers('authorization') token: string, @Query('clientId') clientId: string) {
     return this.runWithErrorCatchAndAuthentication('projectCashFlow', `for clientId ${clientId}`, token, async () => {
       return await this.analysisService.projectCashFlow(clientId);
+    });
+  }
+
+  @Post('updateInclusion')
+  async updateInclusion(@Headers('authorization') token: string, @Body() updateInclusionDto: UpdateInclusionDto) {
+    return this.runWithErrorCatchAndAuthentication('updateInclusion', `for clientId ${updateInclusionDto.clientId} with count ${updateInclusionDto.transactionInclusion?.length}`, token, async () => {
+      return await this.transactionsService.updateInclusion(updateInclusionDto.clientId, updateInclusionDto.transactionInclusion);
     });
   }
 

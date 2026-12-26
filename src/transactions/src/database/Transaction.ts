@@ -19,4 +19,5 @@ export default class Transaction {
     providerDetailedCategory?: string | undefined;
     category?: string | undefined;
     balance?: number | null | undefined;
+    clientId?: string;
 }
