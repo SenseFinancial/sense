@@ -147,7 +147,7 @@ export default function Transactions() {
     return (
         <CheckSignIn>
             <PageHeader title="Transactions" subtitle="Manage and view transactions used for analytics." />
-            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:items-end sm:justify-between sm:w-6xl">
+            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:items-end sm:justify-between w-full max-w-6xl">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center flex-wrap">
                     <div className="relative">
                         <div className="text-xs text-gray-500">Date</div>
@@ -261,23 +261,23 @@ export default function Transactions() {
                     }
                 />
             </div>
-            <div className="w-fit min-w-full rounded-lg border border-gray-200 shadow-sm">
-                <table className="min-w-full divide-y divide-gray-200 bg-white text-left text-sm">
+            <div className="w-full rounded-lg border border-gray-200 shadow-sm">
+                <table className="table-fixed w-full divide-y divide-gray-200 bg-white text-left text-sm">
                     <thead className="sticky top-0 z-10 shadow-sm bg-gray-50 font-semibold text-gray-900">
                         <tr>
-                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("date")}>
+                            <th scope="col" className="w-32 px-6 py-4 cursor-pointer" onClick={() => handleSort("date")}>
                                 <div className="flex items-center justify-between">
                                     <span>Date</span>
                                     <span className="text-gray-400">{getSortIndicator("date")}</span>
                                 </div>
                             </th>
-                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("merchantName")}>
+                            <th scope="col" className="w-44 px-6 py-4 cursor-pointer" onClick={() => handleSort("merchantName")}>
                                 <div className="flex items-center justify-between">
                                     <span>Merchant</span>
                                     <span className="text-gray-400">{getSortIndicator("merchantName")}</span>
                                 </div>
                             </th>
-                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("amount")}>
+                            <th scope="col" className="w-32 px-6 py-4 cursor-pointer" onClick={() => handleSort("amount")}>
                                 <div className="flex items-center justify-between">
                                     <span>Amount</span>
                                     <span className="text-gray-400">{getSortIndicator("amount")}</span>
@@ -289,13 +289,13 @@ export default function Transactions() {
                                     <span className="text-gray-400">{getSortIndicator("originalDescription")}</span>
                                 </div>
                             </th>
-                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("accountName")}>
+                            <th scope="col" className="w-40 px-6 py-4 cursor-pointer" onClick={() => handleSort("accountName")}>
                                 <div className="flex items-center justify-between">
                                     <span>Account</span>
                                     <span className="text-gray-400">{getSortIndicator("accountName")}</span>
                                 </div>
                             </th>
-                            <th scope="col" className="px-6 py-4 cursor-pointer" onClick={() => handleSort("category")}>
+                            <th scope="col" className="w-44 px-6 py-4 cursor-pointer" onClick={() => handleSort("category")}>
                                 <div className="flex items-center justify-between">
                                     <span>Category</span>
                                     <span className="text-gray-400">{getSortIndicator("category")}</span>
@@ -305,11 +305,11 @@ export default function Transactions() {
                     </thead>
                     <tbody className="divide-y divide-gray-200 text-gray-700">
                         {transactions.map((transaction: any) => (
-                            <tr className="hover:bg-gray-50" key={transaction.id}>
+                            <tr className="hover:bg-gray-50 align-top" key={transaction.id}>
                                 <td className="whitespace-nowrap px-6 py-4">{transaction.date}</td>
                                 <td className="whitespace-nowrap px-6 py-4">{transaction.merchantName}</td>
                                 <td className="whitespace-nowrap px-6 py-4 text-right">{getMoneyFormatter(transaction.currencyCode).format(transaction.amount)}</td>
-                                <td className="whitespace-nowrap px-6 py-4">{transaction.originalDescription}</td>
+                                <td className="px-6 py-4  wrap-break-word">{transaction.originalDescription}</td>
                                 <td className="whitespace-nowrap px-6 py-4">{transaction.accountName}</td>
                                 <td className="whitespace-nowrap px-6 py-4">{getCategoryNameByCode(transaction.category)}</td>
                             </tr>
@@ -378,6 +378,6 @@ export default function Transactions() {
                 </div>
             </div>
             <Toast isOpen={isToastOpen} onRequestClose={() => setIsToastOpen(false)} message={toastMessage} />
-        </CheckSignIn >
+        </CheckSignIn>
     )
 }
