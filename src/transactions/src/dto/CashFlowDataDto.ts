@@ -1,6 +1,8 @@
 export class CashFlowDataDto {
-    months: (string | CashFlowEntryDto)[][];
+    months: MonthEntryDto[];
 }
+
+export type MonthEntryDto = [month: string, entry: CashFlowEntryDto];
 
 export class CashFlowEntryDto {
     income: number;

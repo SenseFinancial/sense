@@ -69,6 +69,13 @@ export class AppController {
     });
   }
 
+  @Get('projectCashFlow')
+  async projectCashFlow(@Headers('authorization') token: string, @Query('clientId') clientId: string) {
+    return this.runWithErrorCatchAndAuthentication('projectCashFlow', `for clientId ${clientId}`, token, async () => {
+      return await this.analysisService.projectCashFlow(clientId);
+    });
+  }
+
   private async runWithErrorCatchAndAuthentication(methodName: string, identifier: string, token: string, func: () => Promise<any>) {
     try {
       this.logger.info(`Starting method ${methodName} ${identifier}.`);

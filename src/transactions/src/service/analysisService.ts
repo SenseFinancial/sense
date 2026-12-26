@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../database/database';
 import Transaction from '../database/Transaction';
-import { CashFlowDataDto, CashFlowEntryDto } from '../dto/CashFlowDataDto';
+import { CashFlowDataDto, CashFlowEntryDto, MonthEntryDto } from '../dto/CashFlowDataDto';
+import dayjs from 'dayjs';
 
 @Injectable()
 export class AnalysisService {
@@ -145,8 +146,41 @@ export class AnalysisService {
   async getCashFlow(clientId: string): Promise<CashFlowDataDto> {
     const transactions = await this.database.getTransactionsForClientId(clientId);
     const byMonthAndYear = Object.groupBy(transactions.transactions, (transaction: Transaction) => this.getYearAndMonth(transaction));
-    const months = Object.entries(byMonthAndYear).map(([monthAndYear, transactions]) => [monthAndYear, this.createCashFlowEntry(transactions)]);
+    const months = Object.entries(byMonthAndYear).map(([monthAndYear, transactions]) => [monthAndYear, this.createCashFlowEntry(transactions)] as MonthEntryDto);
 
     return { months };
+  }
+
+  async projectCashFlow(clientId: string): Promise<CashFlowDataDto> {
+    const cashflow = await this.getCashFlow(clientId);
+    const sortedMonths = cashflow.months.toSorted(([keyA], [keyB]) => keyA.localeCompare(keyB))
+    if (!sortedMonths || !sortedMonths.length)
+      throw new Error(`No last month able to be calculated for data for client ${clientId}.`);
+
+    const lastMonth = sortedMonths.at(-1);
+    if (!lastMonth)
+      throw new Error(`No last month able to be calculated for data for client ${clientId}.`);
+
+    const [lastMonthName, lastMonthData] = lastMonth;
+    let rollingBalance = lastMonthData.endingBalance || 0;
+
+    return {
+      months: sortedMonths.map(([month, data]) => {
+        let rollingMonth = dayjs(month).add(1, 'year').format('YYYY-MM');
+        const thisMonthData = [
+          rollingMonth,
+          {
+            income: data.income,
+            expenses: data.expenses,
+            startingBalance: rollingBalance,
+            endingBalance: rollingBalance + data.income + data.expenses // expenses are negative amounts, so have to add the negative
+          } as CashFlowEntryDto
+        ] satisfies MonthEntryDto;
+
+        rollingBalance += (data.income + data.expenses);
+
+        return thisMonthData;
+      })
+    };
   }
 }
