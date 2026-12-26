@@ -17,6 +17,7 @@ import { AddTransactionsDto, TransactionDto } from '../src/dto/AddTransactionsDt
 import { Transaction as PlaidTransaction } from 'plaid';
 
 const data_add_entity_accounts_transactions = require('./data/add_entity_accounts_transactions.json');
+const data_add_entity_accounts_transactions_import = require('./data/add_entity_accounts_transactions_import.json');
 const data_update_entity_accounts_transactions_first = require('./data/update_entity_accounts_transactions_first.json');
 const data_update_entity_accounts_transactions_second = require('./data/update_entity_accounts_transactions_second.json');
 const data_remove_entity_accounts_transactions = require('./data/remove_entity_accounts_transactions.json');
@@ -301,11 +302,11 @@ describe('AppController (e2e), ignore authentication, test database', () => {
   it('add entity, add accounts, add transactions using addTransactions, then updates inclusion', async () => {
     const dto: AddTransactionsDto = {
       clientId: 'asdf',
-      transactions: data_add_entity_accounts_transactions.data.added.map((transaction: PlaidTransaction): TransactionDto => ({
+      transactions: data_add_entity_accounts_transactions_import.data.map((transaction: any): TransactionDto => ({
         date: transaction.date,
         amount: transaction.amount,
-        balance: transaction.running_balance,
-        description: transaction.original_description,
+        balance: transaction.balance,
+        description: transaction.description,
         currencyCode: undefined
       }))
     };
@@ -337,13 +338,23 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     const oneTransaction = transactionsResp.rows.find(row => row.originalDescription === "Starbucks addTransactions test");
     expect(oneTransaction.accountId).toEqual(oneAccount.id);
     expect(oneTransaction.providerAccountId).toEqual('Imported');
-    expect(oneTransaction.amount).toEqual("4.33"); // node-postgres intentionally makes this a string to prevent precision loss
+    expect(oneTransaction.amount).toEqual("-4.33"); // node-postgres intentionally makes this a string to prevent precision loss
     expect(oneTransaction.date).toEqual('2026-10-08');
-    expect(oneTransaction.balance).toEqual('4');
+    expect(oneTransaction.balance).toEqual('-21391.99');
     expect(oneTransaction.originalDescription).toEqual('Starbucks addTransactions test');
     expect(oneTransaction.currencyCode).toEqual('CAD');
     expect(oneTransaction.clientId).toEqual('asdf');
     expect(oneTransaction.includedInCashFlow).toEqual(true);
+
+    const cashFlowResponseBeforeExclusion = await request(app.getHttpServer())
+      .get('/getCashFlow?clientId=asdf')
+      .expect(200);
+
+    expect(cashFlowResponseBeforeExclusion.body.months).toEqual([
+      ["2026-10", { "endingBalance": -31935.72, "expenses": -11149.46, "income": 504.22, "startingBalance": -21290.48 }],
+      ["2026-09", { "endingBalance": -21290.48, "expenses": -11149.46, "income": 504.22, "startingBalance": -10645.24 }],
+      ["2026-08", { "endingBalance": -10645.24, "expenses": -11149.46, "income": 504.22, "startingBalance": 0 }]
+    ]);
 
     await request(app.getHttpServer())
       .post('/updateInclusion')
@@ -360,6 +371,17 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(theSameTransaction.id).toEqual(oneTransaction.id);
     expect(theSameTransaction.clientId).toEqual('asdf');
     expect(theSameTransaction.includedInCashFlow).toEqual(false);
+
+    const cashFlowResponseAfterExclusion = await request(app.getHttpServer())
+      .get('/getCashFlow?clientId=asdf')
+      .expect(200);
+
+    // 'expenses' are slightly different after excluding the transaction, it's a subtle change
+    expect(cashFlowResponseAfterExclusion.body.months).toEqual([
+      ["2026-10", { "endingBalance": -31935.72, "expenses": -11145.13, "income": 504.22, "startingBalance": -21290.48 }],
+      ["2026-09", { "endingBalance": -21290.48, "expenses": -11149.46, "income": 504.22, "startingBalance": -10645.24 }],
+      ["2026-08", { "endingBalance": -10645.24, "expenses": -11149.46, "income": 504.22, "startingBalance": 0 }]
+    ]);
   });
 
   let testingConfiguration = {

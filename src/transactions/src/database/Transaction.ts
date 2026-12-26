@@ -20,4 +20,5 @@ export default class Transaction {
     category?: string | undefined;
     balance?: number | null | undefined;
     clientId?: string;
+    includedInCashFlow?: boolean;
 }

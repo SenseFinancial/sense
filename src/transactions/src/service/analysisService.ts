@@ -3,6 +3,7 @@ import { Database } from '../database/database';
 import Transaction from '../database/Transaction';
 import { CashFlowDataDto, CashFlowEntryDto, MonthEntryDto } from '../dto/CashFlowDataDto';
 import dayjs from 'dayjs';
+import { FilterDto } from '../dto/FilterDto';
 
 @Injectable()
 export class AnalysisService {
@@ -121,7 +122,10 @@ export class AnalysisService {
     if (!transactions)
       return { income: 0, expenses: 0, endingBalance: 0, startingBalance: 0 };
 
-    const cashFlowEntry = transactions?.reduce((acc, transaction) => {
+    const sortedAsc = this.sortTransactionsChronologically(transactions);
+    const onlyIncludedTransactions = sortedAsc.filter(transaction => transaction.includedInCashFlow);
+
+    const cashFlowEntry = onlyIncludedTransactions?.reduce((acc, transaction) => {
       if (transaction.amount && transaction.amount < 0)
         return { income: acc.income, expenses: acc.expenses + Number(transaction.amount) };
       if (transaction.amount && transaction.amount > 0)
@@ -130,7 +134,6 @@ export class AnalysisService {
     }, { income: 0, expenses: 0 });
 
     const cashFlowMonths = { income: this.roundToDecimal(cashFlowEntry?.income || 0), expenses: this.roundToDecimal(cashFlowEntry?.expenses || 0) };
-    const sortedAsc = this.sortTransactionsChronologically(transactions);
     const firstItem = sortedAsc[0];
     const lastItem = sortedAsc.at(-1);
 

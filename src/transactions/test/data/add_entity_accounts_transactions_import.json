@@ -1,0 +1,292 @@
+{
+    "data": [
+        {
+            "amount": 4.22,
+            "description": "INTRST PYMNT",
+            "date": "2026-08-07",
+            "balance": 4.22
+        },
+        {
+            "amount": -89.4,
+            "description": "SparkFun",
+            "date": "2026-08-08",
+            "balance": -85.18
+        },
+        {
+            "amount": -12.0,
+            "description": "McDonalds #3322",
+            "date": "2026-08-09",
+            "balance": -97.18
+        },
+        {
+            "amount": -4.33,
+            "description": "Starbucks",
+            "date": "2026-08-09",
+            "balance": -101.51
+        },
+        {
+            "amount": 500.0,
+            "description": "United Airlines **** REFUND ****",
+            "date": "2026-08-10",
+            "balance": 398.49
+        },
+        {
+            "amount": -78.5,
+            "description": "Touchstone Climbing",
+            "date": "2026-08-10",
+            "balance": 319.99
+        },
+        {
+            "amount": -1000.0,
+            "description": "CD DEPOSIT .INITIAL.",
+            "date": "2026-08-11",
+            "balance": -680.01
+        },
+        {
+            "amount": -5850.0,
+            "description": "ACH Electronic CreditGUSTO PAY 123456",
+            "date": "2026-08-11",
+            "balance": -6530.01
+        },
+        {
+            "amount": -5.4,
+            "description": "Uber 063015 SF**POOL**",
+            "date": "2026-08-12",
+            "balance": -6535.41
+        },
+        {
+            "amount": -25.0,
+            "description": "CREDIT CARD 3333 PAYMENT *//",
+            "date": "2026-08-12",
+            "balance": -6560.41
+        },
+        {
+            "amount": -500.0,
+            "description": "Madison Bicycle Shop",
+            "date": "2026-08-21",
+            "balance": -7060.41
+        },
+        {
+            "amount": -500.0,
+            "description": "KFC",
+            "date": "2026-08-21",
+            "balance": -7560.41
+        },
+        {
+            "amount": -2078.5,
+            "description": "AUTOMATIC PAYMENT - THANK",
+            "date": "2026-08-21",
+            "balance": -9638.91
+        },
+        {
+            "amount": -500.0,
+            "description": "Tectra Inc",
+            "date": "2026-08-22",
+            "balance": -10138.91
+        },
+        {
+            "amount": -6.33,
+            "description": "Uber 072515 SF**POOL**",
+            "date": "2026-08-25",
+            "balance": -10145.24
+        },
+        {
+            "amount": -500.0,
+            "description": "United Airlines",
+            "date": "2026-08-27",
+            "balance": -10645.24
+        },
+        {
+            "amount": 4.22,
+            "description": "INTRST PYMNT",
+            "date": "2026-09-06",
+            "balance": -10641.02
+        },
+        {
+            "amount": -89.4,
+            "description": "SparkFun",
+            "date": "2026-09-07",
+            "balance": -10730.42
+        },
+        {
+            "amount": -12.0,
+            "description": "McDonalds #3322",
+            "date": "2026-09-08",
+            "balance": -10742.42
+        },
+        {
+            "amount": -4.33,
+            "description": "Starbucks",
+            "date": "2026-09-08",
+            "balance": -10746.75
+        },
+        {
+            "amount": 500.0,
+            "description": "United Airlines **** REFUND ****",
+            "date": "2026-09-09",
+            "balance": -10246.75
+        },
+        {
+            "amount": -78.5,
+            "description": "Touchstone Climbing",
+            "date": "2026-09-09",
+            "balance": -10325.25
+        },
+        {
+            "amount": -1000.0,
+            "description": "CD DEPOSIT .INITIAL.",
+            "date": "2026-09-10",
+            "balance": -11325.25
+        },
+        {
+            "amount": -5850.0,
+            "description": "ACH Electronic CreditGUSTO PAY 123456",
+            "date": "2026-09-10",
+            "balance": -17175.25
+        },
+        {
+            "amount": -5.4,
+            "description": "Uber 063015 SF**POOL**",
+            "date": "2026-09-11",
+            "balance": -17180.65
+        },
+        {
+            "amount": -25.0,
+            "description": "CREDIT CARD 3333 PAYMENT *//",
+            "date": "2026-09-11",
+            "balance": -17205.65
+        },
+        {
+            "amount": -500.0,
+            "description": "Madison Bicycle Shop",
+            "date": "2026-09-20",
+            "balance": -17705.65
+        },
+        {
+            "amount": -500.0,
+            "description": "KFC",
+            "date": "2026-09-20",
+            "balance": -18205.65
+        },
+        {
+            "amount": -2078.5,
+            "description": "AUTOMATIC PAYMENT - THANK",
+            "date": "2026-09-20",
+            "balance": -20284.15
+        },
+        {
+            "amount": -500.0,
+            "description": "Tectra Inc",
+            "date": "2026-09-21",
+            "balance": -20784.15
+        },
+        {
+            "amount": -6.33,
+            "description": "Uber 072515 SF**POOL**",
+            "date": "2026-09-24",
+            "balance": -20790.48
+        },
+        {
+            "amount": -500.0,
+            "description": "United Airlines",
+            "date": "2026-09-26",
+            "balance": -21290.48
+        },
+        {
+            "amount": 4.22,
+            "description": "INTRST PYMNT",
+            "date": "2026-10-06",
+            "balance": -21286.26
+        },
+        {
+            "amount": -89.4,
+            "description": "SparkFun",
+            "date": "2026-10-07",
+            "balance": -21375.66
+        },
+        {
+            "amount": -12.0,
+            "description": "McDonalds #3322",
+            "date": "2026-10-08",
+            "balance": -21387.66
+        },
+        {
+            "amount": -4.33,
+            "description": "Starbucks addTransactions test",
+            "date": "2026-10-08",
+            "balance": -21391.99
+        },
+        {
+            "amount": 500.0,
+            "description": "United Airlines **** REFUND ****",
+            "date": "2026-10-09",
+            "balance": -20891.99
+        },
+        {
+            "amount": -78.5,
+            "description": "Touchstone Climbing",
+            "date": "2026-10-09",
+            "balance": -20970.49
+        },
+        {
+            "amount": -1000.0,
+            "description": "CD DEPOSIT .INITIAL.",
+            "date": "2026-10-10",
+            "balance": -21970.49
+        },
+        {
+            "amount": -5850.0,
+            "description": "ACH Electronic CreditGUSTO PAY 123456",
+            "date": "2026-10-10",
+            "balance": -27820.49
+        },
+        {
+            "amount": -5.4,
+            "description": "Uber 063015 SF**POOL**",
+            "date": "2026-10-11",
+            "balance": -27825.89
+        },
+        {
+            "amount": -25.0,
+            "description": "CREDIT CARD 3333 PAYMENT *//",
+            "date": "2026-10-11",
+            "balance": -27850.89
+        },
+        {
+            "amount": -500.0,
+            "description": "Madison Bicycle Shop",
+            "date": "2026-10-20",
+            "balance": -28350.89
+        },
+        {
+            "amount": -500.0,
+            "description": "KFC",
+            "date": "2026-10-20",
+            "balance": -28850.89
+        },
+        {
+            "amount": -2078.5,
+            "description": "AUTOMATIC PAYMENT - THANK",
+            "date": "2026-10-20",
+            "balance": -30929.39
+        },
+        {
+            "amount": -500.0,
+            "description": "Tectra Inc",
+            "date": "2026-10-21",
+            "balance": -31429.39
+        },
+        {
+            "amount": -6.33,
+            "description": "Uber 072515 SF**POOL**",
+            "date": "2026-10-24",
+            "balance": -31435.72
+        },
+        {
+            "amount": -500.0,
+            "description": "United Airlines",
+            "date": "2026-10-26",
+            "balance": -31935.72
+        }
+    ]
+}
