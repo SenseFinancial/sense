@@ -300,7 +300,7 @@ export class Database implements OnApplicationShutdown {
             WHERE public.transaction."clientId" = $1 ${whereClause}
             ORDER BY "${column}" ${direction}`;
 
-        if (offset)
+        if (offset !== null)
             transactionsQuery += ` OFFSET ${offset} LIMIT ${pageSize}`;
 
         const countQuery = `
