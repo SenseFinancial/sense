@@ -295,6 +295,12 @@ export default function Transactions() {
                                     <span className="text-gray-400">{getSortIndicator("accountName")}</span>
                                 </div>
                             </th>
+                            <th scope="col" className="w-30 px-6 py-4 cursor-pointer" onClick={() => handleSort("includedInCashFlow")}>
+                                <div className="flex items-center justify-between">
+                                    <span>Included</span>
+                                    <span className="text-gray-400">{getSortIndicator("includedInCashFlow")}</span>
+                                </div>
+                            </th>
                             <th scope="col" className="w-44 px-6 py-4 cursor-pointer" onClick={() => handleSort("category")}>
                                 <div className="flex items-center justify-between">
                                     <span>Category</span>
@@ -309,8 +315,9 @@ export default function Transactions() {
                                 <td className="whitespace-nowrap px-6 py-4">{transaction.date}</td>
                                 <td className="whitespace-nowrap px-6 py-4">{transaction.merchantName}</td>
                                 <td className="whitespace-nowrap px-6 py-4 text-right">{getMoneyFormatter(transaction.currencyCode).format(transaction.amount)}</td>
-                                <td className="px-6 py-4  wrap-break-word">{transaction.originalDescription}</td>
+                                <td className="px-6 py-4 wrap-break-word">{transaction.originalDescription}</td>
                                 <td className="whitespace-nowrap px-6 py-4">{transaction.accountName}</td>
+                                <td className="whitespace-nowrap px-6 py-4">{transaction.includedInCashFlow.toString()}</td>
                                 <td className="whitespace-nowrap px-6 py-4">{getCategoryNameByCode(transaction.category)}</td>
                             </tr>
                         ))}
