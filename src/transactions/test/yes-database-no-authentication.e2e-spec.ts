@@ -138,6 +138,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneTransaction.category).toEqual('TRANSPORTATION');
     expect(oneTransaction.balance).toEqual('1');
     expect(oneTransaction.clientId).toEqual('asdf');
+    expect(oneTransaction.includedInCashFlow).toEqual(true);
 
     const getTransactionsResult = await request(app.getHttpServer())
       .get('/getTransactions?clientId=asdf&pageSize=1000&currentPage=1')
@@ -167,6 +168,7 @@ describe('AppController (e2e), ignore authentication, test database', () => {
     expect(oneGetTransactionsTransaction.accountName).toEqual('Plaid Checking');
     expect(oneGetTransactionsTransaction.accountType).toEqual('depository');
     expect(oneGetTransactionsTransaction.accountSubtype).toEqual('checking');
+    expect(oneGetTransactionsTransaction.includedInCashFlow).toEqual(true);
 
     const getFilteredTransactionsResult = await request(app.getHttpServer())
       .get('/getTransactions?clientId=asdf&pageSize=1000&currentPage=1&filter={"description":"Uber"}')
