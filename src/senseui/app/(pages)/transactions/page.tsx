@@ -25,6 +25,11 @@ export default function Transactions() {
     const [pageCount, setPageCount] = useState(0);
     const [totalTransactions, setTotalTransactions] = useState(0);
     const [resetTriggerCount, setResetTriggerCount] = useState(0);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+    const allSelected =
+        transactions.length > 0 &&
+        transactions.every((t: any) => selectedIds.includes(t.id));
 
     const defaultFilter = {
         description: '',
@@ -140,6 +145,22 @@ export default function Transactions() {
 
         return pages;
     };
+
+    function toggleSelectAll(checked: boolean) {
+        if (checked) {
+            const pageIds = transactions.map((t: any) => t.id);
+            setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
+        } else {
+            const pageIds = new Set(transactions.map((t: any) => t.id));
+            setSelectedIds((prev) => prev.filter((id) => !pageIds.has(id)));
+        }
+    }
+
+    function toggleSelectRow(id: string, checked: boolean) {
+        setSelectedIds((prev) =>
+            checked ? [...prev, id] : prev.filter((item) => item !== id)
+        );
+    }
 
     const startItem = totalTransactions === 0 ? 0 : (currentPage - 1) * pageSize + 1;
     const endItem = totalTransactions === 0 ? 0 : startItem + transactions.length - 1;
@@ -265,6 +286,15 @@ export default function Transactions() {
                 <table className="table-fixed w-full divide-y divide-gray-200 bg-white text-left text-sm">
                     <thead className="sticky top-0 z-10 shadow-sm bg-gray-50 font-semibold text-gray-900">
                         <tr>
+                            <th scope="col" className="w-12">
+                                <input
+                                    type="checkbox"
+                                    aria-label="Select all transactions on this page"
+                                    checked={allSelected}
+                                    onChange={(e) => toggleSelectAll(e.target.checked)}
+                                    className="m-4 h-4 w-4 cursor-pointer rounded-xs border border-gray-300 bg-white text-blue-600 focus:ring-2 focus:ring-blue-500"
+                                />
+                            </th>
                             <th scope="col" className="w-32 px-6 py-4 cursor-pointer" onClick={() => handleSort("date")}>
                                 <div className="flex items-center justify-between">
                                     <span>Date</span>
@@ -310,17 +340,29 @@ export default function Transactions() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 text-gray-700">
-                        {transactions.map((transaction: any) => (
-                            <tr className="hover:bg-gray-50 align-top" key={transaction.id}>
-                                <td className="whitespace-nowrap px-6 py-4">{transaction.date}</td>
-                                <td className="whitespace-nowrap px-6 py-4">{transaction.merchantName}</td>
-                                <td className="whitespace-nowrap px-6 py-4 text-right">{getMoneyFormatter(transaction.currencyCode).format(transaction.amount)}</td>
-                                <td className="px-6 py-4 wrap-break-word">{transaction.originalDescription}</td>
-                                <td className="whitespace-nowrap px-6 py-4">{transaction.accountName}</td>
-                                <td className="whitespace-nowrap px-6 py-4">{transaction.includedInCashFlow.toString()}</td>
-                                <td className="whitespace-nowrap px-6 py-4">{getCategoryNameByCode(transaction.category)}</td>
-                            </tr>
-                        ))}
+                        {transactions.map((transaction: any) => {
+                            const isSelected = selectedIds.includes(transaction.id);
+                            return (
+                                <tr className={`align-top hover:bg-gray-50 ${isSelected ? "bg-blue-50/50" : ""}`} key={transaction.id}>
+                                    <td>
+                                        <input
+                                            type="checkbox"
+                                            aria-label={`Select transaction ${transaction.originalDescription}`}
+                                            checked={isSelected}
+                                            onChange={(e) => toggleSelectRow(transaction.id, e.target.checked)}
+                                            className="m-4 h-4 w-4 cursor-pointer rounded-xs border border-gray-300 bg-white text-blue-600 focus:ring-2 focus:ring-blue-500"
+                                        />
+                                    </td>
+                                    <td className="whitespace-nowrap px-6 py-4">{transaction.date}</td>
+                                    <td className="whitespace-nowrap px-6 py-4">{transaction.merchantName}</td>
+                                    <td className="whitespace-nowrap px-6 py-4 text-right">{getMoneyFormatter(transaction.currencyCode).format(transaction.amount)}</td>
+                                    <td className="px-6 py-4 wrap-break-word">{transaction.originalDescription}</td>
+                                    <td className="whitespace-nowrap px-6 py-4">{transaction.accountName}</td>
+                                    <td className="whitespace-nowrap px-6 py-4">{transaction.includedInCashFlow ? 'Yes' : 'No'}</td>
+                                    <td className="whitespace-nowrap px-6 py-4">{getCategoryNameByCode(transaction.category)}</td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
                 <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 bg-white px-6 py-3 sm:flex-row">
