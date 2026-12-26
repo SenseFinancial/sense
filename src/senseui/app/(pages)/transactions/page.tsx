@@ -15,7 +15,7 @@ type SortDirection = "asc" | "desc";
 
 export default function Transactions() {
     const { data: session } = authClient.useSession();
-    const [transactions, setTransactions] = useState([]);
+    const [transactions, setTransactions] = useState<any>([]);
     const [isToastOpen, setIsToastOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
     const [sortKey, setSortKey] = useState("date");
@@ -58,6 +58,7 @@ export default function Transactions() {
                 setTotalTransactions(response.data.count);
             } catch (err) {
                 setToastMessage('Error getting transactions.');
+                setIsToastOpen(true);
             }
         }
         getTransactions();
@@ -160,6 +161,29 @@ export default function Transactions() {
         setSelectedIds((prev) =>
             checked ? [...prev, id] : prev.filter((item) => item !== id)
         );
+    }
+
+    async function toggleInclusion() {
+        try {
+            const clientId = session?.user.id;
+            const transactionInclusion = selectedIds.map(
+                id => ({
+                    transactionId: id,
+                    included: !transactions.find((transaction: any) => transaction.id === id)?.includedInCashFlow
+                }));
+            await axios.post(`/api/transactions/updateInclusion`, { clientId, transactionInclusion });
+
+            setTransactions(transactions.map((transaction: any) =>
+                selectedIds.indexOf(transaction.id) >= 0
+                    ? { ...transaction, includedInCashFlow: !transaction.includedInCashFlow }
+                    : transaction
+            ));
+
+            setToastMessage(`${transactionInclusion.length} transactions toggled inclusion.`);
+        } catch (err) {
+            setToastMessage('Error including or excluding transactions.');
+        }
+        setIsToastOpen(true);
     }
 
     const startItem = totalTransactions === 0 ? 0 : (currentPage - 1) * pageSize + 1;
@@ -271,7 +295,7 @@ export default function Transactions() {
                     <Button onClick={resetFilter}>Reset</Button>
                 </div>
             </div>
-            <div className="gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <DropdownButton
                     text="Import Transactions"
                     items={
@@ -281,6 +305,12 @@ export default function Transactions() {
                         ]
                     }
                 />
+                <div>
+                    <Button onClick={toggleInclusion} aria-describedby="tip-info">Toggle Inclusion</Button>
+                    <span id="tip-info" role="tooltip" className="pointer-events-none invisible absolute bottom-full left-1/2 mb-2 z-20 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-2.5 py-1 text-xs text-white opacity-0 transition group-hover:visible group-hover:opacity-100">
+                        Toggle the selected transactions inclusion in cashflow calculations. Use to remove transactions you think aren't indicative of your usual cash flow.
+                    </span>
+                </div>
             </div>
             <div className="w-full rounded-lg border border-gray-200 shadow-sm">
                 <table className="table-fixed w-full divide-y divide-gray-200 bg-white text-left text-sm">
