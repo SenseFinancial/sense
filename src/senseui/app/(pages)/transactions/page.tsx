@@ -89,6 +89,8 @@ export default function Transactions() {
             setSortKey(key);
             setSortDirection("asc");
         }
+
+        setSelectedIds([]);
     }
 
     function getSortIndicator(key: string) {
@@ -102,6 +104,8 @@ export default function Transactions() {
         else if (newCurrentPage >= pageCount)
             setCurrentPage(pageCount)
         else setCurrentPage(newCurrentPage);
+
+        setSelectedIds([]);
     }
 
     function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -109,16 +113,20 @@ export default function Transactions() {
             event.preventDefault();
             filterTransactions();
         }
+
+        setSelectedIds([]);
     }
 
     function filterTransactions() {
         setFilter(tempFilter);
+        setSelectedIds([]);
     }
 
     function resetFilter() {
         setFilter(defaultFilter);
         setTempFilter(defaultFilter);
         setResetTriggerCount(resetTriggerCount + 1);
+        setSelectedIds([]);
     }
 
     const getPaginationRange = (currentPage: number, pageCount: number): (number | "...")[] => {

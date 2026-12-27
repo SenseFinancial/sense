@@ -150,8 +150,9 @@ export class AnalysisService {
     const transactions = await this.database.getTransactionsForClientId(clientId);
     const byMonthAndYear = Object.groupBy(transactions.transactions, (transaction: Transaction) => this.getYearAndMonth(transaction));
     const months = Object.entries(byMonthAndYear).map(([monthAndYear, transactions]) => [monthAndYear, this.createCashFlowEntry(transactions)] as MonthEntryDto);
+    const monthsWithIncomeOrExpenses = months.filter(([byMonthAndYear, cashFlowEntry]) => cashFlowEntry.income || cashFlowEntry.expenses);
 
-    return { months };
+    return { months: monthsWithIncomeOrExpenses };
   }
 
   async projectCashFlow(clientId: string): Promise<CashFlowDataDto> {
